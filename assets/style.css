@@ -655,7 +655,6 @@ footer .wordmark em{color:var(--coral)}
 header.site::after{content:"";display:block;height:5px;background:var(--stripe)}
 footer::after{content:"";display:block;height:5px;background:var(--stripe)}
 /* kategórialapok: felül a kategória telített színe */
-.cat{border-top:4px solid var(--cc,var(--line))}
 /* kategóriaoldal fejléce: világos árnyalat + telített ikonlapka */
 .cat-hero .hero-tile{width:120px;height:120px;border-radius:32px;display:grid;place-items:center;flex-shrink:0}
 .cat-hero .hero-tile .icon{width:64px;height:64px;stroke-width:1.5}
@@ -782,7 +781,7 @@ body.mega-open .mega-scrim{opacity:1;visibility:visible;transition:opacity .18s}
 
 /* kategóriák: színes lapok keret és felesleges felirat nélkül */
 .cats{gap:12px}
-.cat{border:0!important;background:var(--pale,var(--tint));min-height:0;padding:20px;gap:22px;border-radius:24px}
+.cat{border:0;background:var(--pale,var(--tint));min-height:0;padding:20px;gap:22px;border-radius:24px}
 .cat:hover{transform:translateY(-3px);box-shadow:none}
 .cat .ci{width:50px;height:50px}
 .cat p{color:var(--ink-2)}
