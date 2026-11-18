@@ -384,20 +384,18 @@ function pageHome(){
   const heroTiles=[...[...active].sort((x,y)=>{const i=heroPref.indexOf(x[0]),j=heroPref.indexOf(y[0]);return (i<0?9:i)-(j<0?9:j);}).map(p=>({href:'#/marka/'+encodeURIComponent(p[0]),src:promoImg(p[4]),alt:p[0]+' akció'})),
     ...deals.map(p=>({href:'#/termek/'+p.i,src:img(p),alt:p.n,contain:true}))].slice(0,3);
   app.innerHTML=`
-  <section class="hero"><div class="wrap hero-grid">
-    <div class="fade-in">
-      <span class="eyebrow">Babaáruházak és webshop</span>
-      <h1>Minden, ami az <em>első évekhez</em> kell – egy helyen.</h1>
+  <section class="hero"><div class="wrap"><div class="stage">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="stage-copy">
+      <h1>Minden, ami az első évekhez kell. Egy helyen.</h1>
       <p class="lead">Babaruha, kismama termékek, babakocsik, autósülések és játékok ${KB.brandCount} márkától. Webshopban és 6 áruházunkban, szakértő tanácsadással.</p>
-      <div class="ctas"><a href="#/kategoriak" class="btn btn-primary">Vásárlás indítása ${icon('i-arrow','sm')}</a><a href="#/akciok" class="btn btn-ghost">Aktuális akciók</a></div>
-      <div class="stats"><div><strong>${KB.total.toLocaleString('hu-HU')}</strong><span>termék a kínálatban</span></div><div><strong>6</strong><span>áruház országszerte</span></div><div><strong>0% THM</strong><span>MilPay részletfizetés</span></div></div>
+      <div class="ctas"><a href="#/kategoriak" class="btn btn-primary">Vásárlás indítása</a><a href="#/akciok" class="btn btn-light">${KB.saleCount.toLocaleString('hu-HU')} akciós termék</a></div>
+      <ul class="facts"><li><b>${KB.total.toLocaleString('hu-HU')}</b> termék</li><li><b>6</b> áruház</li><li><b>0% THM</b> részletfizetés</li></ul>
     </div>
-    <div class="collage fade-in">
-      ${heroTiles.map((x,i)=>`<a href="${x.href}" class="tile ${i?'':'t1'}" style="background:${['var(--blush)','var(--sky)','var(--sage-l)'][i]}"><img src="${esc(x.src)}" alt="${esc(x.alt)}" ${x.contain?'style="object-fit:contain;background:#fff;padding:12px"':''} onerror="imgFail(this)"></a>`).join('')}
-      
-      <div class="float-card"><a class="ribbon-in" href="#/akciok">${KB.saleCount} akciós termék →</a><div class="fi">${icon('i-store')}</div><div><b>Rendeld online, vedd át ingyen</b><span>1–3 munkanapon belül, bármelyik áruházunkban</span></div></div>
+    <div class="stickers">
+      ${heroTiles.map(x=>`<a href="${x.href}" class="sticker"><img src="${esc(x.src)}" alt="${esc(x.alt)}" onerror="imgFail(this)"></a>`).join('')}
     </div>
-  </div></section>
+  </div></div></section>
   <section class="usp" aria-label="Előnyeink"><div class="wrap">
     <a href="#/szallitas" class="usp-item"><div class="ui" style="background:var(--blush);color:var(--coral-d)">${icon('i-truck')}</div><div><b>Ingyenes szállítás</b><span>30 000 Ft feletti rendelésnél</span></div></a>
     <a href="#/uzleteink" class="usp-item"><div class="ui" style="background:var(--sage-l);color:var(--sage-d)">${icon('i-store')}</div><div><b>Személyes átvétel</b><span>Díjmentesen, 6 áruházban</span></div></a>
@@ -405,33 +403,33 @@ function pageHome(){
     <a href="#/tanacsadas" class="usp-item"><div class="ui" style="background:var(--butter);color:var(--butter-d)">${icon('i-chat')}</div><div><b>Szakértő tanácsadás</b><span>Ingyenes, személyre szabott</span></div></a>
   </div></section>
   <section><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">Kategóriák</span><h2>Válogass igény szerint</h2></div><a href="#/kategoriak" class="link-arrow">Összes kategória ${icon('i-arrow','sm')}</a></div>
-    <div class="cats">${KB.tops.map(t=>`<a href="#/kategoria/${t.id}" class="cat" style="--cc:${t.meta.bg}"><div class="ci" style="background:${t.meta.bg};color:${t.meta.fg}">${icon(t.meta.i)}</div><div><h3>${esc(t.name)}</h3><p>${topCount(t.id)} termék · ${t.subs.length} alkategória</p></div><span class="go">Megnézem ${icon('i-arrow','xs')}</span></a>`).join('')}</div>
+    <div class="sec-head"><div><h2>Válogass igény szerint</h2></div><a href="#/kategoriak" class="link-arrow">Összes kategória ${icon('i-arrow','sm')}</a></div>
+    <div class="cats">${KB.tops.map(t=>`<a href="#/kategoria/${t.id}" class="cat" style="--cc:${t.meta.bg}"><div class="ci" style="background:${t.meta.bg};color:${t.meta.fg}">${icon(t.meta.i)}</div><div><h3>${esc(t.name)}</h3><p>${topCount(t.id)} termék · ${t.subs.length} alkategória</p></div></a>`).join('')}</div>
   </div></section>
   <section class="promos-sec"><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">Aktuális akciók</span><h2>Most éri meg igazán</h2><p>Válogatott márkák kedvezményes áron – a készlet erejéig.</p></div><a href="#/akciok" class="btn btn-primary">Összes akciós termék ${icon('i-arrow','sm')}</a></div>
+    <div class="sec-head"><div><h2>Most éri meg igazán</h2><p>Válogatott márkák kedvezményes áron – a készlet erejéig.</p></div><a href="#/akciok" class="btn btn-primary">Összes akciós termék ${icon('i-arrow','sm')}</a></div>
     ${active.length?`<div class="promos">${active.map(p=>{return `<a href="#/marka/${encodeURIComponent(p[0])}" class="promo"><div class="pimg"><img src="${promoImg(p[4])}" alt="${esc(p[0])} akció" loading="lazy" onerror="imgFail(this)"><span class="brand">${esc(p[0])}</span></div><div class="pbody"><h3>${esc(p[1])}</h3><p>${esc(p[2])}</p><div class="valid"><span>Érvényes: <b>${p[3].replaceAll('-','.')}.</b>-ig</span><span class="countdown">${leftLabel(p[3])}</span></div></div></a>`}).join('')}</div>`:`<div class="products">${deals.slice(0,8).map(card).join('')}</div>`}
   </div></section>
   <section><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">Népszerű most</span><h2>Legnépszerűbb termékek</h2></div>${railNav('railPop')}</div>
+    <div class="sec-head"><div><h2>Legnépszerűbb termékek</h2></div>${railNav('railPop')}</div>
     <div class="rail" id="railPop">${popular.map(card).join('')}</div>
   </div></section>
   ${deals.length?`<section class="band-pink"><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">Kiemelt akciók</span><h2>Akciós ajánlatok</h2></div><div style="display:flex;gap:16px;align-items:center"><a href="#/akciok" class="link-arrow">Mind</a>${railNav('railDeal')}</div></div>
+    <div class="sec-head"><div><h2>Akciós ajánlatok</h2></div><div style="display:flex;gap:16px;align-items:center"><a href="#/akciok" class="link-arrow">Mind</a>${railNav('railDeal')}</div></div>
     <div class="rail" id="railDeal">${deals.map(card).join('')}</div>
   </div></section>`:''}
   ${news.length?`<section class="band-blue"><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">Frissen érkezett</span><h2>Újdonságok</h2></div><div style="display:flex;gap:16px;align-items:center"><a href="#/ujdonsagok" class="link-arrow">Mind</a>${railNav('railNew')}</div></div>
+    <div class="sec-head"><div><h2>Újdonságok</h2></div><div style="display:flex;gap:16px;align-items:center"><a href="#/ujdonsagok" class="link-arrow">Mind</a>${railNav('railNew')}</div></div>
     <div class="rail" id="railNew">${news.map(card).join('')}</div>
   </div></section>`:''}
   <section><div class="wrap">${adviceHTML()}</div></section>
   <section style="background:var(--surface);border-top:1px solid var(--line)"><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">Üzleteink</span><h2>Gyere el, próbáld ki személyesen</h2><p>Hat tágas áruházban várunk – összesen 6 850 m² eladótéren.</p></div><a href="#/uzleteink" class="link-arrow">Részletek</a></div>
+    <div class="sec-head"><div><h2>Gyere el, próbáld ki személyesen</h2><p>Hat tágas áruházban várunk – összesen 6 850 m² eladótéren.</p></div><a href="#/uzleteink" class="link-arrow">Részletek</a></div>
     ${storesHTML()}
   </div></section>
   <section>${loyaltyNews()}</section>
   <section style="padding-top:0"><div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">Kangaboo Blog</span><h2>Tanácsok szülőknek</h2></div><a href="https://kangaboo.hu/blog" target="_blank" rel="noopener" class="link-arrow">Minden cikk ${icon('i-ext','xs')}</a></div>
+    <div class="sec-head"><div><h2>Tanácsok szülőknek</h2></div><a href="https://kangaboo.hu/blog" target="_blank" rel="noopener" class="link-arrow">Minden cikk ${icon('i-ext','xs')}</a></div>
     <div class="posts">
       <a href="https://kangaboo.hu/blog" target="_blank" rel="noopener" class="post"><div class="bimg" style="background:var(--blush);color:var(--coral-d)">${icon('c-toy')}</div><span class="meta">Babaápolás · 3 téma</span><h3>Fogzás: mire számíts, és hogyan segíthetsz?</h3><p>A tünetektől a fogzáskönnyítőkig – minden, amit az első fogakról tudni érdemes.</p></a>
       <a href="https://kangaboo.hu/blog" target="_blank" rel="noopener" class="post"><div class="bimg" style="background:var(--sky);color:var(--sky-d)">${icon('c-onesie')}</div><span class="meta">Babaruha · GYIK</span><h3>Babaruha mosása – 10 gyakori kérdés</h3><p>Hány fokon, milyen szerrel, és kell-e mosni az új ruhát az első viselés előtt?</p></a>
@@ -769,8 +767,8 @@ function pageProduct(id){
       ${hasDesc?`<a class="ext" href="${ORIGIN+esc(p.u)}" target="_blank" rel="noopener">${icon('i-ext','xs')}Megnyitás az eredeti kangaboo.hu oldalon</a>`:''}
     </div>
   </div>
-  ${related.length?`<section style="padding:20px 0 60px"><div class="sec-head"><div><span class="eyebrow">Hasonló termékek</span><h2>Ezek is érdekelhetnek</h2></div>${railNav('railRel')}</div><div class="rail" id="railRel">${related.map(card).join('')}</div></section>`:''}
-  ${sameBrand.length>3?`<section style="padding:0 0 80px"><div class="sec-head"><div><span class="eyebrow">${esc(p.b)}</span><h2>A márka további termékei</h2></div><a class="link-arrow" href="#/marka/${encodeURIComponent(p.b)}">Mind</a></div><div class="rail" id="railBrand">${sameBrand.map(card).join('')}</div></section>`:''}
+  ${related.length?`<section style="padding:20px 0 60px"><div class="sec-head"><div><h2>Ezek is érdekelhetnek</h2></div>${railNav('railRel')}</div><div class="rail" id="railRel">${related.map(card).join('')}</div></section>`:''}
+  ${sameBrand.length>3?`<section style="padding:0 0 80px"><div class="sec-head"><div><h2>További ${esc(p.b)} termékek</h2></div><a class="link-arrow" href="#/marka/${encodeURIComponent(p.b)}">Mind</a></div><div class="rail" id="railBrand">${sameBrand.map(card).join('')}</div></section>`:''}
   </div>`;
   // gallery
   const main=$('#gmain');
@@ -969,7 +967,7 @@ function pageDemo(){
       `<b>Kezelhetőség:</b> a menü, a lenyíló menü, a szűrők, a keresés, a termékoldal, a kosár és a pénztár csak billentyűzettel is kezelhető. A főoldalon, a kategória-, termék-, kosár- és pénztároldalon mért szövegkontraszt legalább 4,5:1.`])}
   </div>
   <div>
-    <div class="sec-head" style="margin-bottom:18px"><div><span class="eyebrow">Pénztár</span><h2>A vásárlás lépései</h2></div></div>
+    <div class="sec-head" style="margin-bottom:18px"><div><h2>A vásárlás lépései</h2></div></div>
     <div class="info-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:0">
       ${step(1,'Kosár','Mennyiség módosítása, szállítási mód választása, és jelzés arról, mennyi hiányzik a 30 000 Ft feletti ingyenes szállításhoz.')}
       ${step(2,'Adatok','Név, telefonszám, e-mail. A szállítási mód szerint áruház, csomagpont vagy cím, kérésre céges számla.')}
