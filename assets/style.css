@@ -61,8 +61,8 @@ p{text-wrap:pretty}
 .link-arrow:hover .icon{transform:translateX(3px)}
 
 /* Felső sáv és fejléc */
-.topbar{background:var(--ink);color:#F3E9F4;font-size:.84rem}
-.topbar .wrap{padding-block:6px;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:40px}
+.topbar{padding:6px 0;background:var(--ink);color:#F3E9F4;font-size:.84rem}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:28px}
 .tb-msg{display:flex;align-items:center;gap:8px}
 .tb-msg .icon{color:var(--sun)}
 .tb-links{display:flex;gap:22px;align-items:center}
