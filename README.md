@@ -1,6 +1,6 @@
-# Kangaboo – újratervezett webshop felület
+# Kangaboo webshop – új dizájn (2026. november)
 
-Statikus, build-lépés nélküli webshop frontend: a kangaboo.hu teljes termékkínálata (12 925 termék, 10 főkategória, 63 alkategória) új, egységes dizájnban.
+Statikus, build-lépés nélküli webshop frontend: a kangaboo.hu teljes termékkínálata (12 925 termék, 10 főkategória, 63 alkategória), a régi oldal összes információjával és képével, új „játékkocka” dizájnban (lásd DESIGN.md, PRODUCT.md).
 
 ## Megnyitás
 
@@ -17,6 +17,7 @@ Nyisd meg az `index.html` fájlt böngészőben, vagy tedd fel bármilyen statik
 | `#/akciok`, `#/ujdonsagok` | Akciós és új termékek, főkategória-szűrővel |
 | `#/markak`, `#/marka/<név>` | Márkák A–Z és márkaoldalak |
 | `#/kereses?q=` | Keresés (ékezetfüggetlen), azonnali javaslatokkal a fejlécben |
+| `#/ajandekutalvany` | Ajándékutalvány (a vásárlás a kangaboo.hu termékoldalán) |
 | `#/kosar`, `#/penztar`, `#/koszonjuk` | Kosár, pénztár, visszaigazolás |
 | `#/kedvencek` | Kedvencek |
 | `#/uzleteink`, `#/szallitas`, `#/kapcsolat`, `#/tanacsadas`, `#/torzsvasarlo` | Információs oldalak |
@@ -52,6 +53,12 @@ python3 -I scripts/build.py raw data  # data/ újragenerálása
 ```
 
 A kangaboo.hu kb. 1 000 termékoldal lekérése után letiltotta a további letöltést (HTTP 403), ezért a leírások csak részben vannak meg.
+
+## Űrlapok és rendelés (szerver nélkül)
+
+- **Rendelés:** ha az `index.html`-ben be van állítva a `window.KB_ORDER_ENDPOINT`, a pénztár JSON-rendelést küld oda (POST). Ha nincs, a rendelés kitöltött e-mailként nyílik meg a vásárló levelezőjében az info@kangaboo.hu címre.
+- **Kapcsolat és visszahívás:** kitöltött e-mail az info@kangaboo.hu címre.
+- **Hírlevél, fiók, babakelengye, blog, ajándékutalvány:** a hivatalos kangaboo.hu oldalakra visznek.
 
 ## Élesítés előtt
 
