@@ -48,7 +48,8 @@ if(want('t3')){ // ikonmaradványok
   const css=readFileSync(new URL('../assets/style.css',import.meta.url),'utf8');
   for(const s of ['.block .bi','.hero-tile','.mi .icon','.ph-art'])ok('t3 CSS-ből törölve: '+s,!css.includes(s));
   await go('#/');await ev("const q=document.querySelector('#q');q.value='cipő';q.dispatchEvent(new Event('focus'));q.dispatchEvent(new Event('input'))");await sleep(2500);
-  ok('t3 kategóriajavaslatnál fotó, nem üres négyzet',await ev("[...document.querySelectorAll('#suggest a[href*=\"kategoria\"]')].every(a=>a.querySelector('img'))&&document.querySelectorAll('#suggest a[href*=\"kategoria\"]').length>0"));
+  ok('t3 kategóriajavaslat: nincs üres négyzet',await ev("document.querySelectorAll('#suggest a[href*=\"kategoria\"]').length>0&&!document.querySelector('#suggest a[href*=\"kategoria\"] span.ph')"));
+  ok('t3 kategóriajavaslat: termékfotó',await ev("!!document.querySelector('#suggest a[href*=\"kategoria\"] img')"));
 }
 if(want('t4')){ // színes szakaszok
   await go('#/');

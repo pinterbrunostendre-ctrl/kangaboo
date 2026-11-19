@@ -171,10 +171,9 @@ window.toast = toast;
 
 /* ---------- product card ---------- */
 function card(p){
-  const ph = '';
   const isNew=p.w, sale=p.o&&p.o>p.p;
   return `<article class="prod">
-    <div class="pv" style="color:${TOP[p.t[0]]?.meta.deep||'var(--muted)'}">${ph}
+    <div class="pv" style="color:${TOP[p.t[0]]?.meta.deep||'var(--muted)'}">
       ${p.m?`<img src="${esc(img(p))}" alt="${esc(p.n)}" loading="lazy" onerror="this.remove()">`:''}
       <div class="tags">${isNew?'<span class="tag new">Újdonság</span>':''}${sale?`<span class="tag sale">−${p.d}%</span>`:''}</div>
       <button class="fav ${favs.has(p.i)?'on':''}" data-fav="${p.i}" aria-label="Kedvencekhez" onclick="event.stopPropagation();toggleFav('${p.i}')">${icon('i-heart')}</button>
@@ -299,7 +298,7 @@ function buildSearch(){
     const brands=searchBrands().filter(b=>norm(b.name).includes(norm(v))).slice(0,3);
     const cats=KB.tops.flatMap(t=>t.subs.map(s=>({t,s}))).filter(x=>norm(x.s.name).includes(norm(v))).slice(0,3);
     sg.innerHTML=
-      (cats.length?`<div class="sg-title">Kategóriák</div>`+cats.map(x=>`<a href="#/kategoria/${x.t.id}/${x.s.id}"><span class="ph" style="display:grid;place-items:center;background:${x.t.meta.bg};color:${x.t.meta.fg}"></span><div><div class="sn">${hl(x.s.name,v)}</div><div class="sp">${esc(x.t.name)}</div></div></a>`).join(''):'')+
+      (cats.length?`<div class="sg-title">Kategóriák</div>`+cats.map(x=>`<a href="#/kategoria/${x.t.id}/${x.s.id}">${(q=>q?`<img src="${esc(img(q))}" alt="" onerror="imgFail(this)">`:'')((ps=>ps.find(p=>(p.c||[]).includes(x.s.id))||ps.find(p=>p.t.includes(x.t.id)))(Object.values(BYID).filter(p=>p.m)))}<div><div class="sn">${hl(x.s.name,v)}</div><div class="sp">${esc(x.t.name)}</div></div></a>`).join(''):'')+
       (brands.length?`<div class="sg-title">Márkák</div>`+brands.map(b=>`<a href="#/marka/${encodeURIComponent(b.name)}"><span class="ph" style="display:grid;place-items:center;font-family:var(--display);font-weight:700">${esc(b.name[0])}</span><div><div class="sn">${hl(b.name,v)}</div><div class="sp">${b.n} termék</div></div></a>`).join(''):'')+
       (res.length?`<div class="sg-title">Termékek</div>`+res.slice(0,6).map(r=>{const p=BYID[r.i]||r;return `<a href="#/termek/${p.i}">${p.m?`<img src="${esc(img(p))}" alt="" onerror="imgFail(this)">`:'<span class="ph"></span>'}<div><div class="sn">${hl(p.n,v)}</div><div class="sp">${esc(p.b)} · ${ft(p.p)}</div></div></a>`}).join(''):'')+
       `<a class="all" href="#/kereses?q=${encodeURIComponent(v)}">${res.length?`Mind a ${res.length} találat`:'Nincs találat: keresés a teljes kínálatban'}</a>`;
@@ -759,7 +758,6 @@ function pageProduct(id){
   const sale=p.o&&p.o>p.p;
   const related=fl.rel?[]:relIds.map(x=>BYID[x]).filter(Boolean);
   const sameBrand=fl.brand?[]:brandIds.map(x=>BYID[x]).filter(x=>x&&x.i!==p.i).slice(0,12);
-  const ph='';
   const hasDesc=!!(d.d&&d.d.length);
   const catLinks=[...new Set(p.c||[])].filter(c=>SUB[c]).map(c=>{const tt=TOP[SUB2TOP[c]];return `<a href="#/kategoria/${tt.id}">${esc(tt.name)}</a> › <a href="#/kategoria/${tt.id}/${c}">${esc(SUB[c].name)}</a>`;});
   app.innerHTML=`<div class="wrap">
@@ -767,7 +765,7 @@ function pageProduct(id){
   <div class="pdp">
     <div class="gallery ${gal.length>1?'':'single'}">
       ${gal.length>1?`<div class="thumbs">${gal.map((g,i)=>`<button class="${i?'':'on'}" data-g="${i}" aria-label="${i+1}. kép"><img src="${esc(g)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('')}</div>`:''}
-      <div class="main" id="gmain" role="button" tabindex="0" aria-pressed="false" aria-label="Kép nagyítása" style="color:${t?.meta.deep||'var(--muted)'}">${ph}${gal[0]?`<img src="${esc(gal[0])}" alt="${esc(p.n)}" style="position:absolute;inset:0;background:#fff" onerror="imgFail(this)">`:''}
+      <div class="main" id="gmain" role="button" tabindex="0" aria-pressed="false" aria-label="Kép nagyítása" style="color:${t?.meta.deep||'var(--muted)'}">${gal[0]?`<img src="${esc(gal[0])}" alt="${esc(p.n)}" style="position:absolute;inset:0;background:#fff" onerror="imgFail(this)">`:''}
         <div class="tags">${p.w?'<span class="tag new">Újdonság</span>':''}${sale?`<span class="tag sale">−${p.d}%</span>`:''}</div></div>
     </div>
     <div class="pinfo">
