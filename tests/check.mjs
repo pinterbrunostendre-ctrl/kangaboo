@@ -17,7 +17,7 @@ const size=w=>cmd('Emulation.setDeviceMetricsOverride',{width:w,height:900,devic
 await cmd('Runtime.enable');await size(1280);await cmd('Page.navigate',{url:BASE+'#/'});await sleep(3500);
 let fail=0;const ok=(name,cond,info='')=>{console.log((cond?'PASS ':'FAIL ')+name+(cond?'':'  → '+info));if(!cond)fail++;};
 const want=t=>!only.length||only.includes(t);
-const BANNED=/bemutat(?!ó$)|demó|demo\b|prototíp|új dizájn|levelező|állapot|simplepay|milpay/i;
+const BANNED=/bemutat(?!ó$)|demó|demo\b|prototíp|új dizájn|levelező|árak és készlet|simplepay|milpay/i;
 const ALLOWED=['Debreceni üzlet bemutató','Debreceni áruházunk bemutatója','Bemutató megnyitása','Termék tesztek'];
 const visible=async()=>{let t=await ev('document.body.innerText');ALLOWED.forEach(a=>t=t.split(a).join(''));return t;};
 
