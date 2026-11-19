@@ -267,8 +267,9 @@ window.closeFilters = () => { if(PANEL&&PANEL.el.id==='filters') closePanel(); e
 function searchP(q){
   const toks=norm(q).split(/\s+/).filter(Boolean);
   if(!toks.length||!SEARCH) return [];
-  return SEARCH.filter(p=>toks.every(t=>p._s.includes(t)));
+  return SEARCH.filter(p=>toks.every(t=>p._s.includes(t)||(SYN[t]&&p._s.includes(SYN[t]))));
 }
+const SYN={body:'kombidressz'}; // a kínálatban a bodyk „kombidressz” néven szerepelnek
 let SBRANDS=null;
 function searchBrands(){
   if(SBRANDS) return SBRANDS;
