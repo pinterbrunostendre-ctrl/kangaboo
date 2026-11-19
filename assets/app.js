@@ -459,7 +459,7 @@ function pageHome(){
     <div class="sec-head"><h2>Válogass kategóriák szerint</h2><a href="#/kategoriak" class="link-arrow">Összes alkategória ${icon('i-arrow','sm')}</a></div>
     <div class="blocks">${order.map((id,i)=>{const t=TOP[id];return `<a href="#/kategoria/${t.id}" class="block ${i<2?'big':i<4?'wide':''}" style="--bgc:${t.meta.bg};--fg:${t.meta.fg}"><h3>${esc(t.name)}</h3><span class="n">${topCount(t.id).toLocaleString('hu-HU')} termék</span></a>`}).join('')}</div>
   </div></section>
-  ${active.length?`<section style="background:var(--soft)"><div class="wrap">
+  ${active.length?`<section class="band" style="background:var(--pink-t)"><div class="wrap">
     <div class="sec-head"><div><h2>Aktuális akciók</h2><p>Kampányaink a lejárati napjukig, a készlet erejéig.</p></div><a href="#/akciok" class="btn btn-primary">Mind a ${KB.saleCount.toLocaleString('hu-HU')} akciós termék</a></div>
     ${banners.length?`<div class="banners">${banners.map(p=>`<a href="#/marka/${encodeURIComponent(p[0])}"><img src="${IMG}cache/data/IBANNER/${p[5]}-1905x400.jpg" alt="${esc(p[0])}: ${esc(p[2])}" loading="lazy" onerror="this.parentNode.remove()"></a>`).join('')}</div>`:''}
     ${squares.length?`<div class="promos">${squares.map(p=>`<a href="#/marka/${encodeURIComponent(p[0])}" class="promo"><div class="pimg"><img src="${promoImg(p[4])}" alt="${esc(p[0])} akció" loading="lazy" onerror="imgFail(this)"></div><div><span class="brand">${esc(p[0])}</span><h3>${esc(p[1])}</h3><p>${esc(p[2])}</p><div class="valid">Érvényes ${p[3].replaceAll('-','.')}.-ig <span class="countdown">${leftLabel(p[3])}</span></div></div></a>`).join('')}</div>`:''}
@@ -469,12 +469,12 @@ function pageHome(){
     ${tabs.map((x,i)=>`<div role="tabpanel" id="panel-${x[0]}" aria-labelledby="tab-${x[0]}" ${i?'hidden':''}><div class="products">${x[2].slice(0,8).map(card).join('')}</div>
       <div class="tab-foot"><a class="btn btn-line" href="${x[0]==='deal'?'#/akciok':x[0]==='new'?'#/ujdonsagok':'#/kategoriak'}">${x[0]==='deal'?'Összes akciós termék':x[0]==='new'?'Összes újdonság':'Böngészés kategóriák szerint'}</a></div></div>`).join('')}
   </div></section>`:''}
-  <section style="background:var(--soft)"><div class="wrap">
+  <section class="band" style="background:var(--blue-t)"><div class="wrap">
     <div class="sec-head"><div><h2>Gyere el, próbáld ki személyesen</h2><p>Hat áruház, összesen 6 850 m² eladótér. Az online rendelést mindegyikben ingyen átveheted.</p></div><a href="#/uzleteink" class="link-arrow">Térképek és nyitvatartás ${icon('i-arrow','sm')}</a></div>
     ${storesHTML(false)}
   </div></section>
   <section>${trioHTML()}</section>
-  <section style="background:var(--soft)"><div class="wrap">${adviceHTML()}</div></section>
+  <section class="band" style="background:var(--lime-t)"><div class="wrap">${adviceHTML()}</div></section>
   <section><div class="wrap">
     <div class="sec-head"><h2>Tanácsok szülőknek a Kangaboo blogon</h2><a href="https://kangaboo.hu/blog" target="_blank" rel="noopener" class="link-arrow">Minden cikk ${icon('i-ext','xs')}</a></div>
     <div class="posts">${BLOG.map(b=>`<a href="${b[0]}" target="_blank" rel="noopener" class="post"><div class="bimg"><img src="${b[1]}" alt="" loading="lazy" onerror="imgFail(this)"></div><span class="meta">${b[2]}</span><h3>${b[3]}</h3><p>${b[4]}</p></a>`).join('')}</div>
