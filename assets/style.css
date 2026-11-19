@@ -369,12 +369,6 @@ section{padding:80px 0}
 .side-card.news{background:var(--blue-t)}
 
 /* MilPay sáv */
-.milpay{display:grid;grid-template-columns:auto 1fr auto;gap:36px;align-items:center;background:var(--lime-t);border-radius:var(--r-l);padding:28px 36px}
-.milpay img.domino{width:120px;height:180px;object-fit:cover;border-radius:12px}
-.milpay h2{font-size:clamp(1.5rem,2.6vw,2rem)}
-.milpay p{color:var(--ink-2);margin-top:6px;max-width:56ch}
-.milpay .logos{display:flex;flex-direction:column;gap:12px;align-items:flex-end}
-.milpay .logos img{height:30px;width:auto}
 
 /* Tanácsadás */
 .advice{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
@@ -438,8 +432,6 @@ section{padding:80px 0}
 .pinfo .price b{font-size:2.2rem;font-family:var(--display);font-weight:800}
 .pinfo .price s{font-size:1.1rem}
 .save{display:inline-block;background:var(--pink-t);color:var(--sale);font-weight:700;font-size:.86rem;padding:3px 10px;border-radius:999px}
-.milpay-note{font-size:.92rem;color:var(--ink-2)}
-.milpay-note b{color:var(--ink)}
 .opt-title{font-size:.95rem;font-weight:700;margin:22px 0 10px;display:flex;justify-content:space-between}
 .sizes-pick{display:flex;flex-wrap:wrap;gap:8px}
 .sizes-pick button{min-width:56px;min-height:44px;padding:.4rem .9rem;border-radius:var(--r-s);border:1.5px solid var(--line-2);background:#fff;font-weight:600;font-size:.92rem;cursor:pointer;transition:border-color .15s,background .15s}
@@ -615,8 +607,6 @@ section{padding:80px 0}
   .stores,.posts,.info-grid{grid-template-columns:1fr 1fr}
   .trio{grid-template-columns:1fr}
   .loyal{grid-row:auto}
-  .milpay{grid-template-columns:auto 1fr}
-  .milpay .logos{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap}
   .listing{grid-template-columns:1fr}
   .listing .products{grid-template-columns:repeat(3,1fr)}
   .filter-btn{display:inline-flex}
@@ -664,8 +654,6 @@ section{padding:80px 0}
   .loyal .card-img{position:static;transform:none;width:120px}
   .side-card{grid-template-columns:1fr 84px;padding:22px}
   .side-card img{width:84px;height:84px}
-  .milpay{grid-template-columns:1fr;padding:24px}
-  .milpay img.domino{display:none}
   .form-card{padding:22px}
   .f-top{grid-template-columns:1fr 1fr}
   .f-contact{grid-column:1/-1}

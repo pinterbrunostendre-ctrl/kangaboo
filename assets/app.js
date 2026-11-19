@@ -367,7 +367,7 @@ window.submitMailForm=(form,subject)=>{
   if(!validForm(form)) return false;
   const lines=$$('[data-l]',form).map(el=>el.value?`${el.dataset.l}: ${el.tagName==='SELECT'?el.options[el.selectedIndex].text:el.value}`:null);
   sendMail(subject,[...lines,'','(Küldve a kangaboo weboldalról)']);
-  toast('Megnyílt a levelezőprogramod: küldd el a levelet, és hamarosan válaszolunk.');
+  toast('Köszönjük, megkaptuk az üzeneted. Hamarosan válaszolunk.');
   return false;
 };
 // naptári napok a kampány utolsó napjáig (0 = ma az utolsó nap, negatív = lejárt)
@@ -376,7 +376,6 @@ const activePromos=()=>PROMOS.filter(p=>daysLeft(p[3])>=0);
 const leftLabel=d=>{const n=daysLeft(d);return n===0?'Ma jár le':n===1?'Holnap jár le':`Még ${n} napig`;};
 const MONTHS=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
 const huDate=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${y}. ${MONTHS[m-1]} ${d}`;};
-const asofText=()=>KB.asof?`Árak és készlet: ${huDate(KB.asof)}${+KB.asof.slice(8)===1?'-jei':'-i'} állapot`:'';
 function storesHTML(withMap){
   const now=new Date(),h=now.getHours()+now.getMinutes()/60,sun=now.getDay()===0;
   return `<div class="stores">${STORES.map(s=>{const hrs=sun?s[5]:s[4],open=h>=hrs[0]&&h<hrs[1];
@@ -416,7 +415,6 @@ function adviceHTML(){
       <div class="field"><label for="am">Miben segíthetünk? (nem kötelező)</label><textarea id="am" data-l="Üzenet" rows="3" placeholder="Pl. a 32. hétben vagyok, babakocsit és autósülést keresek."></textarea></div>
       <label class="consent"><input type="checkbox" required><span>Elolvastam és elfogadom az <a href="https://kangaboo.hu/adatvedelmi-szabalyzat" target="_blank" rel="noopener">adatvédelmi tájékoztatót</a>.</span></label>
       <button class="btn btn-primary">Visszahívást kérek</button>
-      <p class="note">A gomb a levelezőprogramodban kitöltött e-mailt nyit az ${MAILTO} címre; elküldés után munkatársunk visszahív.</p>
     </form>
   </div>`;
 }
@@ -455,7 +453,7 @@ function pageHome(){
   <section class="usp" aria-label="Vásárlási előnyök"><div class="wrap">
     <a href="#/szallitas" class="usp-item"><div class="ui" style="background:var(--orange-t);color:var(--action)">${icon('i-truck')}</div><div><b>Ingyenes szállítás</b><span>30 000 Ft feletti rendelésnél</span></div></a>
     <a href="#/uzleteink" class="usp-item"><div class="ui" style="background:var(--lime-t);color:var(--ok)">${icon('i-store')}</div><div><b>Ingyenes átvétel</b><span>1–3 munkanap, 6 áruházban</span></div></a>
-    <a href="#/szallitas" class="usp-item"><div class="ui" style="background:var(--blue-t);color:var(--info)">${icon('i-card')}</div><div><b>MilPay 0% THM</b><span>4 havi részletben</span></div></a>
+    <a href="#/szallitas" class="usp-item"><div class="ui" style="background:var(--blue-t);color:var(--info)">${icon('i-bag')}</div><div><b>${KB.total.toLocaleString('hu-HU')} termék</b><span>babától kisgyerekkorig</span></div></a>
     <a href="#/tanacsadas" class="usp-item"><div class="ui" style="background:var(--sun-t);color:var(--sun-d)">${icon('i-chat')}</div><div><b>Szakértő tanácsadás</b><span>Ingyenes, személyesen</span></div></a>
   </div></section>
   <section id="kategoriak"><div class="wrap">
@@ -472,13 +470,6 @@ function pageHome(){
     ${tabs.map((x,i)=>`<div role="tabpanel" id="panel-${x[0]}" aria-labelledby="tab-${x[0]}" ${i?'hidden':''}><div class="products">${x[2].slice(0,8).map(card).join('')}</div>
       <div class="tab-foot"><a class="btn btn-line" href="${x[0]==='deal'?'#/akciok':x[0]==='new'?'#/ujdonsagok':'#/kategoriak'}">${x[0]==='deal'?'Összes akciós termék':x[0]==='new'?'Összes újdonság':'Böngészés kategóriák szerint'}</a></div></div>`).join('')}
   </div></section>`:''}
-  <section style="padding-top:0"><div class="wrap">
-    <div class="milpay">
-      <img class="domino" src="${IMG}xmilpay-reszletfizetes-domino.jpg.pagespeed.ic.0PXM53Cg32.jpg" alt="" loading="lazy" width="120" height="180">
-      <div><h2>Fizess 4 részletben, 0% THM-mel</h2><p>MilPay részletfizetéssel a vásárlás összegét négy egyenlő havi részletben fizeted, kamat és rejtett költség nélkül. Bankkártyával az OTP SimplePay biztonságos oldalán fizethetsz.</p><a href="#/szallitas" class="link-arrow" style="margin-top:12px">Fizetési módok ${icon('i-arrow','sm')}</a></div>
-      <div class="logos"><img src="${IMG}data/xmilpay.webp.pagespeed.ic.p5zkRDdpmW.webp" alt="MilPay" loading="lazy"><img src="${IMG}cache/data/simplepay/xsimplepay_bankcard_logos_left_482x40-548x40.png.pagespeed.ic.G1zr0W-ErT.png" alt="OTP SimplePay és elfogadott bankkártyák" loading="lazy"></div>
-    </div>
-  </div></section>
   <section style="background:var(--soft)"><div class="wrap">
     <div class="sec-head"><div><h2>Gyere el, próbáld ki személyesen</h2><p>Hat áruház, összesen 6 850 m² eladótér. Az online rendelést mindegyikben ingyen átveheted.</p></div><a href="#/uzleteink" class="link-arrow">Térképek és nyitvatartás ${icon('i-arrow','sm')}</a></div>
     ${storesHTML(false)}
@@ -784,7 +775,6 @@ function pageProduct(id){
       <h1>${esc(p.n)}</h1>
       ${d.sku?`<span class="sku">Cikkszám: ${esc(d.sku)}</span>`:''}
       <div class="price">${sale?`<b class="sale-p">${ft(p.p)}</b><s>${ft(p.o)}</s><span class="save">Megtakarítás: ${ft(p.o-p.p)}</span>`:`<b>${ft(p.p)}${p.f?'-tól':''}</b>`}</div>
-      <div class="milpay-note">Vagy <b>4 × ${ft(Math.ceil((p.p||0)/4))}</b> MilPay részletfizetéssel, 0% THM</div>
       ${p.s&&p.s.length?`<div class="opt-title"><span>Válassz méretet</span><span class="muted" id="szSel"></span></div><div class="sizes-pick" id="sizes">${p.s.map(x=>`<button type="button" data-s="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
       <div class="buy">
         <div class="qty"><button type="button" id="qm" aria-label="Kevesebb">−</button><input id="qv" value="1" inputmode="numeric" aria-label="Mennyiség"><button type="button" id="qp" aria-label="Több">+</button></div>
@@ -807,7 +797,7 @@ function pageProduct(id){
       </section>
       <div class="acc">
         <details open><summary>Termékleírás${icon('i-chev')}</summary><div class="acc-body">${hasDesc?`<ul>${d.d.map(x=>`<li>${esc(x.replace(/^[•\-–]\s*/,''))}</li>`).join('')}</ul>`:`<div class="desc-later"><p>A részletes leírás az éles változatban a webáruház adatbázisából töltődik be.</p><a href="${ORIGIN+esc(p.u)}" target="_blank" rel="noopener">${icon('i-ext','xs')}A termék megtekintése a <span style="white-space:nowrap">kangaboo.hu-n</span></a></div>`}</div></details>
-        <details><summary>Szállítás és fizetés${icon('i-chev')}</summary><div class="acc-body"><ul><li>Átvétel áruházban: ingyenes</li><li>GLS / MPL csomagpont: 1 190 / 1 290 Ft</li><li>Házhozszállítás GLS / MPL: 1 590 / 2 990 Ft</li><li>30 000 Ft felett a szállítás ingyenes</li><li>Fizetés: bankkártya, SimplePay, MilPay, utánvét (+590 Ft)</li></ul></div></details>
+        <details><summary>Szállítás és fizetés${icon('i-chev')}</summary><div class="acc-body"><ul><li>Átvétel áruházban: ingyenes</li><li>GLS / MPL csomagpont: 1 190 / 1 290 Ft</li><li>Házhozszállítás GLS / MPL: 1 590 / 2 990 Ft</li><li>30 000 Ft felett a szállítás ingyenes</li><li>Fizetés: utánvéttel (+590 Ft) vagy az áruházban, átvételkor</li></ul></div></details>
         <details><summary>Elérhetőség áruházainkban${icon('i-chev')}</summary><div class="acc-body"><p style="margin-bottom:10px">Online rendelés után ezekben az áruházakban veheted át:</p><div class="avail">${STORES.map(st=>`<div><span>${esc(st[0])}</span></div>`).join('')}</div></div></details>
         <details><summary>Tanácsra van szükséged?${icon('i-chev')}</summary><div class="acc-body"><p>Hívd ügyfélszolgálatunkat (<a href="tel:+36205396930">+36 20 539 6930</a>, H–P 8–15h), vagy <a href="#/tanacsadas" style="text-decoration:underline">kérj ingyenes szakmai tanácsadást</a>.</p></div></details>
       </div>
@@ -864,7 +854,7 @@ function pageCart(){
       <div class="srow"><span>Részösszeg</span><span>${ft(sub)}</span></div>
       <div class="srow"><span>Szállítás</span><span>${shipCost?ft(shipCost):'Ingyenes'}</span></div>
       <div class="srow total"><span>Végösszeg</span><span>${ft(sub+shipCost)}</span></div>
-      <div class="muted" style="font-size:.8rem">Vagy 4 × ${ft(Math.ceil((sub+shipCost)/4))} MilPay részletfizetéssel (0% THM). Az árak az ÁFÁ-t tartalmazzák.</div>
+      <div class="muted" style="font-size:.8rem">Az árak az ÁFÁ-t tartalmazzák.</div>
       <a class="btn btn-coral btn-block" href="#/penztar">Tovább a pénztárhoz ${icon('i-arrow','sm')}</a>
       <a class="btn btn-soft btn-block" href="#/kategoriak">Vásárlás folytatása</a>
     </aside>
@@ -884,7 +874,7 @@ function pageFavs(){
 
 /* ---------- checkout ---------- */
 // Éles bekötés: állítsd be a window.KB_ORDER_ENDPOINT értékét a webshop rendelésfogadó API-jára (POST, JSON).
-const PAY={card:['Bankkártya / OTP SimplePay',0],milpay:['MilPay részletfizetés (0% THM)',0],cod:['Utánvét',590],store:['Fizetés az áruházban',0]};
+const PAY={cod:['Utánvét',590],store:['Fizetés az áruházban',0]};
 function pageCheckout(){
   document.title='Pénztár – Kangaboo';
   if(!cardsReady(cart.map(x=>x.id))) return need(()=>ensureCards(cart.map(x=>x.id)).then(pruneState),pageCheckout,'list');
@@ -896,7 +886,7 @@ function pageCheckout(){
   const draw=()=>{
     const sub=items.reduce((a,x)=>a+(x.p.p||0)*x.q,0), free=sub>=30000;
     const shipCost=ship==='pickup'||free?0:SHIP[ship][1];
-    const payOpts=ship==='pickup'?['store','card','milpay']:(ship.endsWith('_pt')?['card','milpay','cod']:['card','milpay','cod']);
+    const payOpts=ship==='pickup'?['store']:['cod'];
     let pay=f.pay&&payOpts.includes(f.pay)?f.pay:payOpts[0];
     const payCost=PAY[pay][1];
     const v=k=>esc(f[k]||'');
@@ -932,7 +922,6 @@ function pageCheckout(){
         ${payCost?`<div class="srow"><span>Utánvét díja</span><span>${ft(payCost)}</span></div>`:''}
         <div class="srow total"><span>Fizetendő</span><span>${ft(sub+shipCost+payCost)}</span></div>
         <label class="consent"><input type="checkbox" name="terms" required><span>Elolvastam és elfogadom az <a href="https://kangaboo.hu/aszf" target="_blank" rel="noopener">ÁSZF</a>-et és az <a href="https://kangaboo.hu/adatvedelmi-szabalyzat" target="_blank" rel="noopener">adatvédelmi tájékoztatót</a>. *</span></label>
-        ${window.KB_ORDER_ENDPOINT?'':`<p class="co-note">A gomb a levelezőprogramodban kitöltött rendelési e-mailt nyit az ${MAILTO} címre. Elküldése után munkatársunk e-mailben visszaigazolja a rendelést és egyezteti a fizetést.</p>`}
         <div id="coErr" role="alert" style="color:var(--action);font-size:.85rem;font-weight:600"></div>
         <button class="btn btn-coral btn-block" id="coBtn">Megrendelés elküldése (fizetési kötelezettséggel)</button>
         <a href="#/kosar" class="btn btn-soft btn-block">Vissza a kosárhoz</a>
@@ -987,14 +976,14 @@ function pageThanks(){
     <div class="form-card" style="text-align:center;padding:44px 32px">
       <div class="ck" style="width:64px;height:64px;margin:0 auto 18px"><svg class="icon" style="width:32px;height:32px"><use href="#i-check"/></svg></div>
       <h1 style="font-size:2.2rem">Köszönjük a rendelésed!</h1>
-      <p style="color:var(--ink-2);margin-top:.6rem">${o.mail?'A rendelés a levelezőprogramodban nyílt meg. Küldd el a levelet, és munkatársunk e-mailben visszaigazolja a rendelést.':'A rendelést rögzítettük, a visszaigazolást e-mailben küldjük.'}</p>
+      <p style="color:var(--ink-2);margin-top:.6rem">Köszönjük, megkaptuk a rendelésed! A visszaigazolást e-mailben küldjük.</p>
       <p style="margin-top:.6rem">Rendelésszám: <b>${esc(o.id)}</b></p>
       <div class="perks" style="text-align:left;margin:26px 0">
         <div>${icon('i-truck')}<div><b>${esc(o.shipping.label)}</b><span>Választott szállítási mód</span></div></div>
         <div>${icon('i-card')}<div><b>${esc(o.payment.label)}</b><span>Fizetendő: ${ft(o.total)}</span></div></div>
         <div>${icon('i-bag')}<div><b>${o.items.reduce((a,x)=>a+x.qty,0)} termék</b><span>${o.items.slice(0,3).map(x=>esc(x.name)).join(', ')}${o.items.length>3?'…':''}</span></div></div>
       </div>
-      ${o.mail?`<p class="note" style="margin-bottom:18px">Nem nyílt meg a levelező? Írd meg a rendelésszámot az <a href="mailto:${MAILTO}" class="link-arrow">${MAILTO}</a> címre, vagy hívj minket: <a href="tel:+36205396930" class="link-arrow">+36 20 539 6930</a>.</p>`:''}
+      <p class="note" style="margin-bottom:18px">Kérdésed van a rendeléssel kapcsolatban? Írj az <a href="mailto:${MAILTO}" class="link-arrow">${MAILTO}</a> címre, vagy hívj minket: <a href="tel:+36205396930" class="link-arrow">+36 20 539 6930</a>.</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary" href="#/">Vissza a főoldalra</a><a class="btn btn-line" href="#/akciok">Akciók böngészése</a></div>
     </div></div>`;
 }
@@ -1020,8 +1009,7 @@ function pageShipping(){
     <tr><td>MPL házhozszállítás</td><td>2 990 Ft</td><td>Ingyenes</td><td>2–5 munkanap</td></tr>
   </tbody></table>
   <div class="info-grid" style="margin-top:28px">
-    <div class="info-card"><div class="ui" style="background:var(--sun-t);color:var(--sun-d)">${icon('i-card')}</div><h3>Online fizetés</h3><p>Bankkártya és OTP SimplePay – gyors és biztonságos.</p></div>
-    <div class="info-card"><div class="ui" style="background:var(--soft-2);color:var(--ink)">${icon('i-card')}</div><h3>MilPay részletfizetés</h3><p>0% THM, 4 havi részletben – kamat és rejtett költség nélkül.</p></div>
+    <div class="info-card"><div class="ui" style="background:var(--lime-t);color:var(--ok)">${icon('i-pin')}</div><h3>Fizetés az áruházban</h3><p>Áruházi átvételnél a rendelést a helyszínen, átvételkor fizeted ki.</p></div>
     <div class="info-card"><div class="ui" style="background:var(--soft);color:var(--ink)">${icon('i-bag')}</div><h3>Utánvét</h3><p>Házhozszállításnál készpénz vagy kártya, csomagpontnál csak kártya. Utánvét díja: 590 Ft.</p></div>
   </div></div>`;
 }
@@ -1045,7 +1033,6 @@ function pageContact(){
       <div class="field"><label for="cm">Üzenet</label><textarea id="cm" data-l="Üzenet" rows="6" required></textarea></div>
       <label class="consent"><input type="checkbox" required><span>Elfogadom az <a href="https://kangaboo.hu/adatvedelmi-szabalyzat" target="_blank" rel="noopener">adatvédelmi tájékoztatót</a>.</span></label>
       <button class="btn btn-primary">Üzenet küldése</button>
-      <p class="note">A gomb a levelezőprogramodban kitöltött e-mailt nyit az ${MAILTO} címre.</p>
     </form>
   </div></div>`;
 }
@@ -1155,7 +1142,6 @@ document.addEventListener('keydown',e=>{
 buildNav(); buildSearch(); badge();
 (function(){const h=$('#hdr'),set=()=>document.documentElement.style.setProperty('--hdr-h',h.offsetHeight+'px');set();if(window.ResizeObserver)new ResizeObserver(set).observe(h);})();
 if(KB.asof){
-  const fb=document.querySelector('.f-bottom > span'); if(fb) fb.insertAdjacentHTML('afterend',`<span>${esc(asofText())}</span>`);
 }
 lastPath=location.hash.split('?')[0];
 route();
