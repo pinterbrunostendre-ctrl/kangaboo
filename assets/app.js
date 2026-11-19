@@ -366,7 +366,7 @@ window.submitMailForm=(form,subject)=>{
   if(!validForm(form)) return false;
   const lines=$$('[data-l]',form).map(el=>el.value?`${el.dataset.l}: ${el.tagName==='SELECT'?el.options[el.selectedIndex].text:el.value}`:null);
   sendMail(subject,[...lines,'','(Küldve a kangaboo weboldalról)']);
-  toast('Köszönjük, megkaptuk az üzeneted. Hamarosan válaszolunk.');
+  toast('Köszönjük! Amint megérkezik az üzeneted, hamarosan válaszolunk.');
   return false;
 };
 // naptári napok a kampány utolsó napjáig (0 = ma az utolsó nap, negatív = lejárt)
@@ -794,7 +794,7 @@ function pageProduct(id){
         </dl>
       </section>
       <div class="acc">
-        <details open><summary>Termékleírás${icon('i-chev')}</summary><div class="acc-body">${hasDesc?`<ul>${d.d.map(x=>`<li>${esc(x.replace(/^[•\-–]\s*/,''))}</li>`).join('')}</ul>`:`<div class="desc-later"><p>A részletes leírás az éles változatban a webáruház adatbázisából töltődik be.</p><a href="${ORIGIN+esc(p.u)}" target="_blank" rel="noopener">${icon('i-ext','xs')}A termék megtekintése a <span style="white-space:nowrap">kangaboo.hu-n</span></a></div>`}</div></details>
+        <details open><summary>Termékleírás${icon('i-chev')}</summary><div class="acc-body">${hasDesc?`<ul>${d.d.map(x=>`<li>${esc(x.replace(/^[•\-–]\s*/,''))}</li>`).join('')}</ul>`:`<div class="desc-later"><p>A termék részletes leírását a kangaboo.hu-n találod.</p><a href="${ORIGIN+esc(p.u)}" target="_blank" rel="noopener">${icon('i-ext','xs')}A termék megtekintése a <span style="white-space:nowrap">kangaboo.hu-n</span></a></div>`}</div></details>
         <details><summary>Szállítás és fizetés${icon('i-chev')}</summary><div class="acc-body"><ul><li>Átvétel áruházban: ingyenes</li><li>GLS / MPL csomagpont: 1 190 / 1 290 Ft</li><li>Házhozszállítás GLS / MPL: 1 590 / 2 990 Ft</li><li>30 000 Ft felett a szállítás ingyenes</li><li>Fizetés: utánvéttel (+590 Ft) vagy az áruházban, átvételkor</li></ul></div></details>
         <details><summary>Elérhetőség áruházainkban${icon('i-chev')}</summary><div class="acc-body"><p style="margin-bottom:10px">Online rendelés után ezekben az áruházakban veheted át:</p><div class="avail">${STORES.map(st=>`<div><span>${esc(st[0])}</span></div>`).join('')}</div></div></details>
         <details><summary>Tanácsra van szükséged?${icon('i-chev')}</summary><div class="acc-body"><p>Hívd ügyfélszolgálatunkat (<a href="tel:+36205396930">+36 20 539 6930</a>, H–P 8–15h), vagy <a href="#/tanacsadas" style="text-decoration:underline">kérj ingyenes szakmai tanácsadást</a>.</p></div></details>
@@ -974,7 +974,7 @@ function pageThanks(){
     <div class="form-card" style="text-align:center;padding:44px 32px">
       <div class="ck" style="width:64px;height:64px;margin:0 auto 18px"><svg class="icon" style="width:32px;height:32px"><use href="#i-check"/></svg></div>
       <h1 style="font-size:2.2rem">Köszönjük a rendelésed!</h1>
-      <p style="color:var(--ink-2);margin-top:.6rem">Köszönjük, megkaptuk a rendelésed! A visszaigazolást e-mailben küldjük.</p>
+      <p style="color:var(--ink-2);margin-top:.6rem">${o.mail?'Köszönjük a rendelésed! Amint megérkezik hozzánk, e-mailben visszaigazoljuk.':'Köszönjük, megkaptuk a rendelésed! A visszaigazolást e-mailben küldjük.'}</p>
       <p style="margin-top:.6rem">Rendelésszám: <b>${esc(o.id)}</b></p>
       <div class="perks" style="text-align:left;margin:26px 0">
         <div>${icon('i-truck')}<div><b>${esc(o.shipping.label)}</b><span>Választott szállítási mód</span></div></div>

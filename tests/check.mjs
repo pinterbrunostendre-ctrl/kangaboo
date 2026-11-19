@@ -17,7 +17,7 @@ const size=w=>cmd('Emulation.setDeviceMetricsOverride',{width:w,height:900,devic
 await cmd('Runtime.enable');await size(1280);await cmd('Page.navigate',{url:BASE+'#/'});await sleep(3500);
 let fail=0;const ok=(name,cond,info='')=>{console.log((cond?'PASS ':'FAIL ')+name+(cond?'':'  → '+info));if(!cond)fail++;};
 const want=t=>!only.length||only.includes(t);
-const BANNED=/bemutat(?!ó$)|demó|demo\b|prototíp|új dizájn|levelező|árak és készlet|simplepay|milpay/i;
+const BANNED=/bemutat(?!ó$)|demó|demo\b|prototíp|új dizájn|levelező|árak és készlet|éles változat|simplepay|milpay/i;
 const ALLOWED=['Debreceni üzlet bemutató','Debreceni áruházunk bemutatója','Bemutató megnyitása','Termék tesztek'];
 const visible=async()=>{let t=await ev('document.body.innerText');ALLOWED.forEach(a=>t=t.split(a).join(''));return t;};
 
@@ -38,11 +38,17 @@ if(want('t2')){ // nincs bemutató-nyom, csak működő fizetés, valódi bolt k
   await ev(`(()=>{const s=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};s('fn','Kiss Anna');s('fp','+36 30 123 4567');s('fe','anna@example.com');document.querySelector('input[name=terms]').click();window.__h=location.href;})()`);
   await ev("document.querySelector('#coBtn').click()");await sleep(2500);
   const ty=await visible();
-  ok('t2 köszönőoldal: megkaptuk',/megkaptuk a rendelésed/i.test(ty),ty.slice(0,200));
+  ok('t2 köszönőoldal e-mailes módban nem állítja, hogy megkaptuk',/köszönjük a rendelésed/i.test(ty)&&/amint megérkezik/i.test(ty)&&!/megkaptuk/i.test(ty),ty.slice(0,300));
   ok('t2 köszönőoldal: nincs levelezős szöveg',!BANNED.test(ty),ty.match(BANNED)?.[0]);
   await go('#/termek/1242948',3500);await ev("addCart(1242948,'27',1)");
   await ev("localStorage.setItem('kb_ship',JSON.stringify('gls'));localStorage.setItem('kb_checkout',JSON.stringify({pay:'card'}))");await go('#/penztar');
   ok('t2 régi pay=card nem tör el',(await pays())==='cod'&&await ev("!!document.querySelector('input[name=pay]:checked')"),await pays());
+}
+if(want('t2')){ // leírás nélküli termékoldal se utaljon bemutatóra
+  await go('#/kategoria/660000',3000);const ids=await ev("[...document.querySelectorAll('.prod a[href^=\"#/termek/\"]')].map(a=>a.getAttribute('href')).filter((x,i,l)=>l.indexOf(x)===i).slice(0,30)");
+  let found=null;for(const h of ids){await go(h,1500);if(await ev("!!document.querySelector('.desc-later')")){found=h;break;}}
+  ok('t2 találtunk leírás nélküli terméket',!!found);
+  if(found){const t=await visible();const m=t.match(BANNED);ok('t2 leírás nélküli termékoldal tiszta: '+found,!m,m&&t.slice(Math.max(0,m.index-60),m.index+40));}
 }
 if(want('t3')){ // ikonmaradványok
   const css=readFileSync(new URL('../assets/style.css',import.meta.url),'utf8');
