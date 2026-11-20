@@ -75,7 +75,7 @@ if(want('t4')){ // színes szakaszok
 }
 if(want('t5')){ // 375 px: nincs vízszintes görgetés
   await size(375);
-  for(const h of ['#/','#/kategoria/500000','#/termek/1242948','#/kosar','#/penztar']){await go(h);ok('t5 375px nincs túlcsordulás: '+h,await ev('document.documentElement.scrollWidth<=innerWidth'),await ev('document.documentElement.scrollWidth'));}
+  for(const h of ['#/','#/kategoria/500000','#/termek/1242948','#/kosar','#/penztar','#/babakelengye']){await go(h);ok('t5 375px nincs túlcsordulás: '+h,await ev('document.documentElement.scrollWidth<=innerWidth'),await ev('document.documentElement.scrollWidth'));}
   await size(1280);
 }
 if(want('t6')){ // kártyás fizetés, fiók, hírlevél, ajándékutalvány
@@ -122,6 +122,30 @@ if(want('t7')){ // csak ajándékutalvány a kosárban
   ok('t7 köszönőoldal',await ev("location.hash==='#/koszonjuk'"),await ev('location.hash'));
   await setCart([G,{id:'1242948',sz:'27',q:1}],{ship:'email'});await go('#/kosar');
   ok('t7 vegyes kosár: nincs email mód, gls kijelölve',!(await vals('ship')).includes('email')&&await ev("document.querySelector('input[name=ship]:checked')?.value==='gls'"),await vals('ship'));
+}
+if(want('t8')){ // babakelengye-lista
+  await setCart([],{kelengye:{'99-99':true}});await go('#/babakelengye');
+  ok('t8 cím',await ev("document.querySelector('main h1')?.innerText.trim()==='Babakelengye'"),await ev("document.querySelector('main h1')?.innerText"));
+  const gs=await ev("[...document.querySelectorAll('.kel-group h2')].map(h=>h.innerText.trim())");
+  ok('t8 9 régi csoport',gs.length===9&&gs[0]==='A várandós kismamának'&&gs.includes('Alvás, altatás')&&gs.includes('Séta, utazás'),JSON.stringify(gs));
+  const N=await ev("document.querySelectorAll('.kel-group input[type=checkbox]').length");
+  ok('t8 legalább 100 tétel',N>=100,N);
+  ok('t8 régi kulcs: 0 / N',await ev(`document.querySelector('#kelCount').innerText.includes('0 / ${N}')`),await ev("document.querySelector('#kelCount')?.innerText"));
+  await ev("document.querySelector('.kel-group input[type=checkbox]').click()");await sleep(200);
+  ok('t8 pipa tárolva',await ev("Object.keys(JSON.parse(localStorage.getItem('kb_kelengye')||'{}')).filter(k=>k!=='99-99').length")===1);
+  await ev('location.reload()');await sleep(3000);
+  ok('t8 pipa megmarad frissítés után',await ev("document.querySelector('.kel-group input[type=checkbox]').checked"));
+  ok('t8 számláló 1 / N',await ev(`document.querySelector('#kelCount').innerText.includes('1 / ${N}')`),await ev("document.querySelector('#kelCount')?.innerText"));
+  ok('t8 nyomtatás gomb',await ev("(()=>{let c=0;const o=window.print;window.print=()=>c++;document.querySelector('#kelPrint').click();window.print=o;return c===1})()"));
+  await ev("document.querySelector('#kelClear').click()");await sleep(200);
+  ok('t8 pipák törlése',await ev("!document.querySelector('.kel-group input:checked')&&Object.values(JSON.parse(localStorage.getItem('kb_kelengye')||'{}')).filter(Boolean).length===0"));
+  const old=async()=>ev("document.querySelectorAll('a[href*=\"kangaboo.hu/babakelengye\"]').length");
+  ok('t8 nincs régi babakelengye-link (oldal)',(await old())===0);
+  const qs=await ev("[...new Set([...document.querySelectorAll('.kel-group a[href^=\"#/kereses\"]')].map(a=>a.getAttribute('href')))]");
+  const cs=await ev("[...new Set([...document.querySelectorAll('.kel-group a[href^=\"#/kategoria\"]')].map(a=>a.getAttribute('href')))]");
+  await go('#/');ok('t8 nincs régi babakelengye-link (főoldal)',(await old())===0);
+  const empty=[];for(const h of [...qs,...cs]){await go(h,1600);if(!(await ev("document.querySelectorAll('.prod').length")))empty.push(h);}
+  ok('t8 minden tétel-link ad találatot ('+(qs.length+cs.length)+')',!empty.length,empty.map(decodeURIComponent).join(' '));
 }
 ok('nincs JS-hiba',!errs.length,errs.join(' | '));
 ch.kill();process.exit(fail?1:0);

@@ -686,3 +686,23 @@ section{padding:80px 0}
 .pts{font-family:var(--display);font-size:2.6rem;font-weight:800;line-height:1.1;color:var(--ink)}
 .pts span{font-size:1.1rem}
 @media (max-width:900px){.acc-grid{grid-template-columns:1fr}}
+
+/* babakelengye */
+.kel{padding-bottom:90px}
+.kel-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:22px}
+.kel-bar b{margin-right:auto;font-size:1.05rem}
+.kel-groups{columns:2 340px;column-gap:24px}
+.kel-group{break-inside:avoid;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 24px;min-width:0}
+.kel-group legend{display:flex;gap:10px;align-items:baseline;padding:0 6px}
+.kel-group h2{font-size:1.22rem;margin:0}
+.kel-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+.kel-item:first-of-type{border-top:0}
+.kel-item label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.4}
+.kel-item input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--action)}
+.kel-item input:checked+span{color:var(--muted);text-decoration:line-through}
+.kel-item a{flex:none;font-size:.86rem;font-weight:600;color:var(--action)}
+@media print{
+  header.site,footer,.topbar,.kel-bar button,.kel-item a,.crumbs,nav,#toast{display:none!important}
+  .kel-groups{columns:2}.kel-group{border-color:#999}
+  .kel-item input:checked+span{text-decoration:none;color:inherit}
+}

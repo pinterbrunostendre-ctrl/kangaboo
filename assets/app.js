@@ -223,7 +223,7 @@ function buildNav(){
 
   $('#drawerBody').innerHTML = KB.tops.map(t=>`<details><summary>${esc(t.name)}${icon('i-chev','sm chev')}</summary>
     <div class="dsubs"><a href="#/kategoria/${t.id}"><b>Összes ${esc(t.name.toLowerCase())}</b></a>${t.subs.map(s=>`<a href="#/kategoria/${t.id}/${s.id}">${esc(s.name)}</a>`).join('')}</div></details>`).join('')
-    + `<div class="dlinks"><a href="#/akciok" style="color:var(--sale)">Akciók${icon('i-chev-r','sm')}</a><a href="#/ujdonsagok">Újdonságok${icon('i-chev-r','sm')}</a><a href="#/markak">Márkák${icon('i-chev-r','sm')}</a><a href="https://kangaboo.hu/babakelengye" target="_blank" rel="noopener">Babakelengye${icon('i-ext','xs')}</a><a href="#/uzleteink">Üzleteink${icon('i-chev-r','sm')}</a><a href="#/torzsvasarlo">Törzsvásárlóknak${icon('i-chev-r','sm')}</a><a href="#/tanacsadas">Ingyenes tanácsadás${icon('i-chev-r','sm')}</a><a href="#/ajandekutalvany">Ajándékutalvány${icon('i-chev-r','sm')}</a><a href="#/hirlevel">Hírlevél${icon('i-chev-r','sm')}</a><a href="https://kangaboo.hu/blog" target="_blank" rel="noopener">Blog${icon('i-ext','xs')}</a><a href="#/szallitas">Szállítás és fizetés${icon('i-chev-r','sm')}</a><a href="#/kapcsolat">Kapcsolat${icon('i-chev-r','sm')}</a><a href="#/fiokom">Fiókom${icon('i-chev-r','sm')}</a></div>`;
+    + `<div class="dlinks"><a href="#/akciok" style="color:var(--sale)">Akciók${icon('i-chev-r','sm')}</a><a href="#/ujdonsagok">Újdonságok${icon('i-chev-r','sm')}</a><a href="#/markak">Márkák${icon('i-chev-r','sm')}</a><a href="#/babakelengye">Babakelengye${icon('i-chev-r','sm')}</a><a href="#/uzleteink">Üzleteink${icon('i-chev-r','sm')}</a><a href="#/torzsvasarlo">Törzsvásárlóknak${icon('i-chev-r','sm')}</a><a href="#/tanacsadas">Ingyenes tanácsadás${icon('i-chev-r','sm')}</a><a href="#/ajandekutalvany">Ajándékutalvány${icon('i-chev-r','sm')}</a><a href="#/hirlevel">Hírlevél${icon('i-chev-r','sm')}</a><a href="https://kangaboo.hu/blog" target="_blank" rel="noopener">Blog${icon('i-ext','xs')}</a><a href="#/szallitas">Szállítás és fizetés${icon('i-chev-r','sm')}</a><a href="#/kapcsolat">Kapcsolat${icon('i-chev-r','sm')}</a><a href="#/fiokom">Fiókom${icon('i-chev-r','sm')}</a></div>`;
   $('#drawerBody').addEventListener('click',e=>{ if(e.target.closest('a')) toggleDrawer(false); });
   $('#footCats').innerHTML = KB.tops.map(t=>`<li><a href="#/kategoria/${t.id}">${esc(t.name)}</a></li>`).join('');
 }
@@ -340,6 +340,19 @@ const STORES=[
  ['STOP.SHOP. Óbuda','800 m²','1037 Budapest, Bécsi út 136.','+36 30 565 3147',[9,20],[9,18],'xObuda-ss.jpg.pagespeed.ic.D9qs2bPwul.jpg','obuda',15],
  ['Soroksár AUCHAN','480 m²','1239 Budapest, Bevásárló út 2.','+36 30 565 3538',[9,20],[9,19],'xSoroksar-ss_n.png.pagespeed.ic.D71g1ZZRHs.jpg','soroksar',17],
 ];
+// Babakelengye: a régi kangaboo.hu/babakelengye lista. Tétel|cél, ahol cél „c<főkat>/<alkat>” kategória vagy „q<szó>” keresés.
+const KELENGYE=[
+ ['A várandós kismamának',['Kismama alsó|c490000/494900','Kismama melltartó|c490000/494900','Nadrágösszehúzó, bővítő betét|qbővítő','Mellápoló krém, vagy olaj|c540000/545100','Stria elleni krém|c490000/495600','Biztonsági övterelő autóba|c490000/495500']],
+ ['A kórházi csomag – kismamának',['Eldobható alsó|qeldobható','Hasleszorító bugyi, vagy hasleszorító pánt|qhasleszorító','3 db szoptatós melltartó|qszoptatós melltartó','3 db szoptatós hálóing|c490000/495200','Köntös|qköntös','Gyermekágyas betét / egészségügyi betét|qbetét','Gátmasszázs olaj|qgát','Bimbókiemelő|qbimbókiemelő','Bimbóvédő krém|c540000/545100','Melltartó betét|qmelltartóbetét','Mellszívó|c540000/544900','Sterilizáló zacskó, sterilizáló tabletta, vagy folyadék|c540000/545400','Kézfertőtlenítő|qfertőtlenítő','Tisztálkodó szerek','2 db törölköző|qtörölköző','Wc-ülőke papír','Papucs, és egy a tusoláshoz','Meleg zokni','Evőeszközök, pohár, szalvéta','Iratok, leletek','Kényelmes ruha a hazautazáshoz|c490000/495000','Pénz, telefon és töltő, könyv, újság','Innivaló, ennivaló']],
+ ['A kórházi csomag – újszülöttnek',['3-4 napi kombidressz|c500000/505000','3-4 napi rugdalózó|c500000/504900','Újszülött kesztyű|c500000/505700','Sapka|c500000/505700','Babazoknik|c500000/506500','Babatakaró|qtakaró','Autós babahordozó|c670000/674900','Popsikrém|c520000/525300','Eldobható pelenka|qpelenka','Pelenkázó alátét|c520000/524900','Néhány textil pelenka|qtextilpelenka','Nedves törlőkendő|qtörlőkendő','Kocsikabát|qkocsikabát','Overál, télen bundazsák|c500000/505500']],
+ ['Babaruhák',['6-8 db rugdalózó|c500000/504900','2-3 db lábfejes babanadrág|c500000/505100','6-8 db kombidressz|c500000/505000','3-4 darab napozó (nyáron)|qnapozó','3 darab hálózsák -télen|qhálózsák','3 darab hálóka - nyáron|qhálóka','3 darab vékony sapka (télen vastag is)|c500000/505700','3-4 pár zokni|c500000/506500','2-3 db harisnya - évszaktól függően|c500000/506500','3 pár újszülött kesztyű|c500000/505700','Kocsicipő|c510000/514900','Kesztyű (télen)|c500000/505700','3 db kocsikabát|qkocsikabát','Overál, télen bundazsák|c500000/505500','Mosószer, öblítő a babának|qmosószer','Szekrény a babaruhák tárolásához|c550000/555300']],
+ ['Szoptatás, etetés',['Textilpelenka|qtextilpelenka','3-4 db szoptatós melltartó|qszoptatós melltartó','3-4 db szoptatós hálóing, vagy pizsama|c490000/495200','Szoptatós párna|qszoptatós párna','Babamérleg|qmérleg','Bimbókiemelő|qbimbókiemelő','Bimbóvédő krém|c540000/545100','Melltartó betét|qmelltartóbetét','Mellszívó|c540000/544900','Sterilizáló tabletta vagy folyadék|c540000/545400','5 db cumisüveg|c540000/545200','Cumisüveg melegítő|qmelegítő','Tápszertároló, tápszeradagoló|qtápszeradagoló','6-8 db előke|qelőke','Cumisüvegmosó kefe|qkefe','Sterilizáló készülék|c540000/545400']],
+ ['Alvás, altatás',['3 db hálózsák /hálóka|qhálózsák','Kiságy|c550000/555000','Matrac a kiságyba|c550000/555200','Rácsvédő vagy rácsvédő párna|qrácsvédő','Ágyneműgarnitúra|c550000/556800','3 db lepedő|qlepedő','3 db matracvédő|qmatracvédő','3 db babatakaró|qtakaró','Cumi|qcumi','Bébiőr|c570000/574900','Légzésfigyelő|c570000/574900']],
+ ['Fürdetés, pelenkázás, ápolás',['Pelenkázó komód|c550000/555300','Pelenkázó lap: merev vagy puha|c520000/524900','Pelenkázó alátét - eldobható vagy mosható|c520000/524900','Fültisztító pálca|qfültisztító','2 db fürdőlepedő|qfürdőlepedő','Fésű, hajkefe|qfésű','Körömcsipesz vagy körömvágó olló|qköröm','Lázmérő|qlázmérő','Mosdókesztyű, mosdószivacs|qmosdókesztyű','Orrszívó|qorrszívó','Vízhőmérő|qhőmérő','Babakád, kádállvány|c520000/525100','Fürdetőszer|c520000/525300','Popsikrém|c520000/525300','Babaolaj, testápoló|c520000/525300','Eldobható pelenka|qpelenka','Pelenkatartó vödör és utántöltő zacskó|qpelenkatároló','8-10 db textilpelenka|qtextilpelenka','Nedves törlőkendő|qtörlőkendő','Vatta, gézlap','Alkohol a köldök ápolásához']],
+ ['Séta, utazás',['Multifunkciós babakocsi|c560000/564900','Babahordozó|c670000/675200','Pelenkázó táska|qpelenkázótáska','Utazóágy|qutazóágy']],
+ ['Egyéb hasznos eszközök babának és mamának',['Babakocsihoz esővédő, szúnyogháló|qesővédő','Babakocsihoz bundazsák, vagy lábzsák|qlábzsák','Babakocsira napernyő, napellenző|qnapernyő','Babakocsira mózeskosár|c560000/565100','Pólya, angolpólya, kókuszpólya|qpólya','Szúnyogháló kiságyra|qszúnyogháló','Éjjeli fény|qéjjeli fény','Légtisztító|qlégtisztító','Párásító|qpárásító','Szakkönyv kismamáknak|c660000/666700','Baby on board matrica autóra|qbaby on board','Babanapló','Szívhangfigyelő|qszívhang','Kismama harisnya','Kismama hastartó pánt, bandázs|qhastartó','Gátregeneráló permet|qgát','Cumitartó tok, cumilánc|qcumitartó','Játszó vagy altatócumi|qcumi','Tápszeradagoló|qtápszeradagoló','Tejtároló edények, tejtároló fagyasztózacskók|qtejtároló','Tejgyűjtő kagyló|qtejgyűjtő','Bimbóvédő|qbimbóvédő','Mellnyugtató párna','Tejserkentő italok, kapszulák, teák|qtejserkentő','Kismama pihenőpárna|qpihenőpárna','Melltisztító törlőkendő','Hasfájásra: hascsikarás elleni készítmény vagy szélcső','Elfordulásgátló párna']]
+];
+const kelHref=t=>!t?null:t[0]==='c'?'#/kategoria/'+t.slice(1):'#/kereses?q='+encodeURIComponent(t.slice(1));
 const BLOG=[
  ['https://b.kangaboo.hu/amit-a-baba-fogzasrol-tudni-erdemes-3-topik','https://kangaboo.hu/blog/wp-content/uploads/2025/04/baba-fogzas-jelei-tunetei-kangaboo-babablog.jpg','Babaápolás','Amit a baba fogzásáról tudni érdemes','A fogzás jelei és tünetei, és hogyan segíthetsz a kicsinek ebben az időszakban.'],
  ['https://b.kangaboo.hu/babaruha-mosasa-gyik-10-pontban','https://kangaboo.hu/blog/wp-content/uploads/2024/04/babaruha-szaritasa-szabadban.jpg','Babaruha','Babaruha mosása: GYIK 10 pontban','Hány fokon, milyen szerrel, és kell-e mosni az új ruhát az első viselés előtt?'],
@@ -400,7 +413,7 @@ function adviceHTML(){
       <ul>
         <li><span class="ck">${icon('i-check')}</span>Milyen szempontok alapján válassz babakocsit és autósülést?</li>
         <li><span class="ck">${icon('i-check')}</span>Mire lesz szükséged a születés utáni első hetekben?</li>
-        <li><span class="ck">${icon('i-check')}</span>Mi kerüljön a babakelengyébe? <a href="https://kangaboo.hu/babakelengye" target="_blank" rel="noopener" class="link-arrow">Babakelengye-lista</a></li>
+        <li><span class="ck">${icon('i-check')}</span>Mi kerüljön a babakelengyébe? <a href="#/babakelengye" class="link-arrow">Babakelengye-lista</a></li>
       </ul>
       <div class="ad-photo"><img src="${IMG}data/xfree-support-img.png.pagespeed.ic.2dCwunq_sR.png" alt="" width="64" height="64">Hívhatsz is: <a href="tel:+36205396930" class="link-arrow">+36 20 539 6930</a>, hétfőtől péntekig 8–15 óráig.</div>
     </div>
@@ -651,6 +664,24 @@ function pageCategory(tid,sid){
   document.title=(s?s.name:t.name)+' – Kangaboo';
   const chips=[{label:'Összes',n:topCount(tid),href:'#/kategoria/'+tid,on:!sid},...t.subs.filter(x=>subCount[x.id]).map(x=>({label:x.name,n:subCount[x.id]||0,href:`#/kategoria/${tid}/${x.id}`,on:x.id===sid}))];
   listing({key:'cat'+tid+'/'+(sid||''),head:catHero(t,s?s.name:t.name,!!s,base.length),base,chips});
+}
+function pageKelengye(){
+  document.title='Babakelengye – Kangaboo';
+  const all=KELENGYE.flatMap(([,it],g)=>it.map((_,i)=>g+'-'+i));
+  let on=store.get('kelengye',{});
+  app.innerHTML=simpleHead('Babakelengye','A kórházi csomagtól a babaszobáig: pipáld ki, ami már megvan. A lista ezen az eszközön megmarad.',[['Babakelengye']])+`<div class="wrap kel">
+    <div class="kel-bar"><b id="kelCount" aria-live="polite"></b><button type="button" class="btn btn-primary" id="kelPrint">Lista nyomtatása</button><button type="button" class="btn btn-soft" id="kelClear">Pipák törlése</button></div>
+    <div class="kel-groups">${KELENGYE.map(([title,it],g)=>`<fieldset class="kel-group"><legend><h2>${esc(title)}</h2><span class="muted" data-gc="${g}"></span></legend>
+      ${it.map((x,i)=>{ const [label,t]=x.split('|'),h=kelHref(t),k=g+'-'+i; return `<div class="kel-item"><label><input type="checkbox" data-k="${k}" ${on[k]?'checked':''}><span>${esc(label)}</span></label>${h?`<a href="${h}">Megnézem</a>`:''}</div>`; }).join('')}
+    </fieldset>`).join('')}</div></div>`;
+  const count=()=>{
+    $('#kelCount').textContent=`${all.filter(k=>on[k]).length} / ${all.length} kipipálva`;
+    KELENGYE.forEach(([,it],g)=>{ $(`[data-gc="${g}"]`).textContent=`${it.filter((_,i)=>on[g+'-'+i]).length} / ${it.length}`; });
+  };
+  count();
+  $$('.kel input[data-k]').forEach(c=>c.onchange=()=>{ if(c.checked) on[c.dataset.k]=true; else delete on[c.dataset.k]; store.set('kelengye',on); count(); });
+  $('#kelPrint').onclick=()=>window.print();
+  $('#kelClear').onclick=()=>{ on={}; store.set('kelengye',on); $$('.kel input[data-k]').forEach(c=>c.checked=false); count(); };
 }
 function simpleHead(title,lead,cr){
   return `<div class="wrap">${crumbs(cr)}<div class="page-head"><h1>${esc(title)}</h1>${lead?`<p>${lead}</p>`:''}</div></div>`;
@@ -1266,6 +1297,7 @@ function route(){
     case 'tanacsadas': pageAdvice(); break;
     case 'torzsvasarlo': pageLoyal(); break;
     case 'ajandekutalvany': pageGift(); break;
+    case 'babakelengye': pageKelengye(); break;
     case 'fiokom': pageAccount(); break;
     case 'hirlevel': pageNewsletter(); break;
     default: page404();
