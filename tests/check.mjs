@@ -147,5 +147,32 @@ if(want('t8')){ // babakelengye-lista
   const empty=[];for(const h of [...qs,...cs]){await go(h,1600);if(!(await ev("document.querySelectorAll('.prod').length")))empty.push(h);}
   ok('t8 minden tétel-link ad találatot ('+(qs.length+cs.length)+')',!empty.length,empty.map(decodeURIComponent).join(' '));
 }
+if(want('t9')){ // élő hibaüzenet, lépésjelző, fókusz
+  const errAt=sel=>ev(`!!document.querySelector('${sel}').closest('.field').querySelector('.err')`);
+  const typ=(id,v)=>ev(`(()=>{const e=document.getElementById('${id}');e.value=${JSON.stringify(v)};e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+  await go('#/kapcsolat');await ev("document.querySelector('#ce').form.requestSubmit()");await sleep(200);
+  ok('t9 kapcsolat: üres e-mailnél hiba',await errAt('#ce'));
+  await typ('ce','anna@example.com');await sleep(100);
+  ok('t9 kapcsolat: érvényes e-mailnél eltűnik',!(await errAt('#ce'))&&await ev("!document.querySelector('#ce').hasAttribute('aria-invalid')"));
+  ok('t9 kapcsolat: a többi hiba marad',await errAt('#cn'));
+  await setCart([{id:'1242948',sz:'27',q:1}],{ship:'gls',checkout:{pay:'card'}});await go('#/kosar');
+  const cur=()=>ev("document.querySelector('.steps [aria-current=step]')?.innerText.trim()");
+  ok('t9 lépésjelző: Kosár',(await cur())==='Kosár',await cur());
+  await go('#/penztar');ok('t9 lépésjelző: Adatok',(await cur())==='Adatok',await cur());
+  await ev("document.querySelector('#coBtn').click()");await sleep(200);
+  ok('t9 pénztár: üres névnél hiba',await errAt('#fn'));
+  await typ('fn','Kiss Anna');await sleep(100);
+  ok('t9 pénztár: kitöltve eltűnik',!(await errAt('#fn')));
+  await typ('fp','+36 30 123 4567');await typ('fe','anna@example.com');await typ('fz','1111');await typ('fc','Budapest');await typ('fa','Fő utca 1.');
+  await ev("document.querySelector('input[name=terms]').click();document.querySelector('#coBtn').click()");await sleep(1200);
+  ok('t9 lépésjelző: Áttekintés',(await cur())==='Áttekintés',await cur());
+  ok('t9 fókusz az új oldal címén',await ev("document.activeElement===document.querySelector('main h1')"),await ev('document.activeElement.outerHTML.slice(0,80)'));
+  ok('t9 kártyánál van Fizetés lépés',await ev("[...document.querySelectorAll('.steps li')].map(l=>l.innerText.trim()).join('>')")==='Kosár>Adatok>Áttekintés>Fizetés');
+  await ev("document.querySelector('#revBtn').click()");await sleep(1200);
+  ok('t9 lépésjelző: Fizetés',(await cur())==='Fizetés',await cur());
+  await ev("localStorage.setItem('kb_checkout',JSON.stringify({pay:'cod',name:'Kiss Anna',phone:'+36 30 123 4567',email:'anna@example.com',zip:'1111',city:'Budapest',addr:'Fő utca 1.'}))");
+  await go('#/penztar');await ev("document.querySelector('input[name=terms]').click();document.querySelector('#coBtn').click()");await sleep(1200);
+  ok('t9 utánvétnél nincs Fizetés lépés',await ev("[...document.querySelectorAll('.steps li')].map(l=>l.innerText.trim()).join('>')")==='Kosár>Adatok>Áttekintés');
+}
 ok('nincs JS-hiba',!errs.length,errs.join(' | '));
 ch.kill();process.exit(fail?1:0);

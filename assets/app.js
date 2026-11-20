@@ -361,7 +361,16 @@ const BLOG=[
 const LOGO=IMG+'cache/data/xkangaboo_logo-264x81.png.pagespeed.ic.E0vdkCZP6I.png';
 const MAILTO='info@kangaboo.hu';
 // a böngésző saját ellenőrzése + hibaüzenet a mező alatt
+// gépelés közben: ha a mező már érvényes, a hibaüzenete eltűnik
+function liveErrors(form){
+  if(form.dataset.live) return; form.dataset.live='1';
+  const fix=e=>{ const el=e.target; if(!el.checkValidity||!el.checkValidity()) return;
+    const host=el.closest('.field')||el.closest('.consent'); const m=host&&host.querySelector('.err'); if(m) m.remove(); el.removeAttribute('aria-invalid');
+    if(form.checkValidity()) $$('[data-live-clear]',form).forEach(x=>x.textContent=''); };
+  form.addEventListener('input',fix); form.addEventListener('change',fix);
+}
 function validForm(form){
+  liveErrors(form);
   $$('.err',form).forEach(e=>e.remove());
   const bad=$$('input,select,textarea',form).filter(el=>!el.checkValidity());
   bad.forEach(el=>{
@@ -683,6 +692,12 @@ function pageKelengye(){
   $('#kelPrint').onclick=()=>window.print();
   $('#kelClear').onclick=()=>{ on={}; store.set('kelengye',on); $$('.kel input[data-k]').forEach(c=>c.checked=false); count(); };
 }
+// pénztári lépésjelző: 0 Kosár, 1 Adatok, 2 Áttekintés, 3 Fizetés (csak online fizetésnél)
+const STEPS=[['Kosár','#/kosar'],['Adatok','#/penztar'],['Áttekintés','#/penztar/attekintes'],['Fizetés']];
+const onlinePay=k=>!k||!PAY[k]||!['offline','transfer'].includes(PAY[k][3]);
+function steps(n,withPay=true){
+  return `<div class="wrap"><ol class="steps" aria-label="A rendelés lépései">${STEPS.slice(0,withPay?4:3).map(([t,h],i)=>`<li class="${i<n?'done':i===n?'on':''}" ${i===n?'aria-current="step"':''}>${i<n&&h?`<a href="${h}">${t}</a>`:`<span>${t}</span>`}</li>`).join('')}</ol></div>`;
+}
 function simpleHead(title,lead,cr){
   return `<div class="wrap">${crumbs(cr)}<div class="page-head"><h1>${esc(title)}</h1>${lead?`<p>${lead}</p>`:''}</div></div>`;
 }
@@ -872,7 +887,7 @@ function pageCart(){
   const sub=items.reduce((a,x)=>a+(x.p.p||0)*x.q,0);
   const free=sub>=30000;
   const shipCost=free?0:SHIP[ship][1];
-  app.innerHTML=simpleHead('Kosár',`${items.reduce((a,x)=>a+x.q,0)} termék a kosaradban`,[['Kosár']])+`<div class="wrap"><div class="cart">
+  app.innerHTML=simpleHead('Kosár',`${items.reduce((a,x)=>a+x.q,0)} termék a kosaradban`,[['Kosár']])+steps(0,onlinePay(store.get('checkout',{}).pay))+`<div class="wrap"><div class="cart">
     <div class="citems">${items.map((x,i)=>`<div class="citem">
       <a href="#/termek/${x.p.i}">${x.p.m?`<img src="${esc(img(x.p))}" alt="" onerror="imgFail(this)">`:'<span class="ph"></span>'}</a>
       <div><span class="pb">${esc(x.p.b)}</span><h3><a href="#/termek/${x.p.i}">${esc(x.p.n)}</a></h3><div class="meta">${x.sz?'Méret: '+esc(x.sz)+' · ':''}Egységár: ${ft(x.p.p)}</div></div>
@@ -937,7 +952,7 @@ function pageCheckout(){
     let pay=f.pay&&payOpts.includes(f.pay)?f.pay:payOpts[0];
     const payCost=PAY[pay][1];
     const v=k=>esc(f[k]||'');
-    app.innerHTML=simpleHead('Pénztár','',[['Kosár','#/kosar'],['Pénztár']])+`<div class="wrap"><form class="cart" id="co" novalidate>
+    app.innerHTML=simpleHead('Pénztár','',[['Kosár','#/kosar'],['Pénztár']])+steps(1,onlinePay(pay))+`<div class="wrap"><form class="cart" id="co" novalidate>
       <div style="display:grid;gap:20px">
         <div class="form-card"><h3>1. Kapcsolattartási adatok</h3>
           <div class="row2"><div class="field"><label for="fn">Teljes név *</label><input id="fn" name="name" autocomplete="name" required value="${v('name')}"></div>
@@ -970,7 +985,7 @@ function pageCheckout(){
         ${payCost?`<div class="srow"><span>Utánvét díja</span><span>${ft(payCost)}</span></div>`:''}
         <div class="srow total"><span>Fizetendő</span><span>${ft(sub+shipCost+payCost)}</span></div>
         <label class="consent"><input type="checkbox" name="terms" required><span>Elolvastam és elfogadom az <a href="https://kangaboo.hu/aszf" target="_blank" rel="noopener">ÁSZF</a>-et és az <a href="https://kangaboo.hu/adatvedelmi-szabalyzat" target="_blank" rel="noopener">adatvédelmi tájékoztatót</a>. *</span></label>
-        <div id="coErr" role="alert" style="color:var(--action);font-size:.85rem;font-weight:600"></div>
+        <div id="coErr" role="alert" data-live-clear style="color:var(--action);font-size:.85rem;font-weight:600"></div>
         <button class="btn btn-coral btn-block" id="coBtn">Tovább az áttekintéshez</button>
         <a href="#/kosar" class="btn btn-soft btn-block">Vissza a kosárhoz</a>
       </aside>
@@ -985,8 +1000,7 @@ function pageCheckout(){
     form.onsubmit=async e=>{
       e.preventDefault(); save();
       const bad=$$('input,select,textarea',form).filter(el=>!el.checkValidity());
-      $$('.field input,.field select',form).forEach(el=>el.style.borderColor='');
-      if(bad.length){ bad.forEach(el=>{ if(el.closest('.field')) el.style.borderColor='var(--action)'; }); $('#coErr').textContent=bad.some(el=>el.name==='terms')&&bad.length===1?'Kérjük, fogadd el az ÁSZF-et.':'Kérjük, töltsd ki helyesen a megjelölt mezőket.'; bad[0].focus(); return; }
+      if(!validForm(form)){ $('#coErr').textContent=bad.some(el=>el.name==='terms')&&bad.length===1?'Kérjük, fogadd el az ÁSZF-et.':'Kérjük, töltsd ki helyesen a megjelölt mezőket.'; return; }
       const order={id:'KB'+Date.now().toString().slice(-8),date:new Date().toISOString(),customer:{name:f.name,email:f.email,phone:f.phone,company:f.company?{name:f.cname,vat:f.vat}:null},
         shipping:{method:ship,label:shipLabel(ship,gift),cost:shipCost,store:ship==='pickup'?f.store:null,point:ship.endsWith('_pt')?f.point:null,address:(ship==='gls'||ship==='mpl')?{zip:f.zip,city:f.city,addr:f.addr}:null},
         payment:{method:pay,label:PAY[pay][0],cost:payCost},note:f.note||'',newsletter:!!f.news,
@@ -1025,7 +1039,7 @@ function pageReview(){
   const c=o.customer,sh=o.shipping,t=PAY[o.payment.method][3],direct=t==='offline'||t==='transfer';
   const where=sh.store?sh.store:sh.point?sh.point:sh.address?`${sh.address.zip} ${sh.address.city}, ${sh.address.addr}`:'';
   const btnLabel=direct?'Megrendelés elküldése':'Tovább a fizetéshez';
-  app.innerHTML=simpleHead('Rendelés áttekintése','Ellenőrizd az adatokat, mielőtt elküldöd a rendelést.',[['Kosár','#/kosar'],['Pénztár','#/penztar'],['Áttekintés']])+`<div class="wrap"><div class="cart">
+  app.innerHTML=simpleHead('Rendelés áttekintése','Ellenőrizd az adatokat, mielőtt elküldöd a rendelést.',[['Kosár','#/kosar'],['Pénztár','#/penztar'],['Áttekintés']])+steps(2,!direct)+`<div class="wrap"><div class="cart">
     <div style="display:grid;gap:20px">
       <div class="form-card"><h3>Kapcsolattartó <a href="#/penztar" class="link-arrow" style="float:right;font-size:.9rem">Módosítás</a></h3><p>${esc(c.name)}<br>${esc(c.phone)}<br>${esc(c.email)}${c.company?`<br>Számla: ${esc(c.company.name)}, ${esc(c.company.vat)}`:''}</p></div>
       <div class="form-card"><h3>Szállítás <a href="#/penztar" class="link-arrow" style="float:right;font-size:.9rem">Módosítás</a></h3><p><b>${esc(sh.label)}</b>${where?'<br>'+esc(where):''}</p></div>
@@ -1060,7 +1074,7 @@ function pagePay(){
       <div class="ship-opt"><label><input type="radio" name="mo" value="4" checked><div><b>4 kamatmentes részlet</b><small>4 × ${ft(Math.ceil(o.total/4))}, az első részlet a rendeléskor esedékes</small></div></label></div>
       <label class="consent" style="margin-top:12px"><input type="checkbox" name="ok" required><span>Hozzájárulok, hogy a MilPay a hitelbírálathoz kezelje az adataimat. *</span></label>
       <button class="btn btn-coral btn-block" id="payBtn" style="margin-top:12px">Részletfizetés igénylése</button></form>`;
-  app.innerHTML=simpleHead('Fizetés',`Rendelésszám: ${esc(o.id)}`,[['Kosár','#/kosar'],['Áttekintés','#/penztar/attekintes'],['Fizetés']])+`<div class="wrap"><div class="cart"><div>${body}<div id="payErr" role="alert" style="color:var(--action);font-size:.85rem;font-weight:600;margin-top:10px"></div><a href="#/penztar/attekintes" class="btn btn-soft" style="margin-top:12px">Vissza az áttekintéshez</a></div>${orderSummary(o)}</div></div>`;
+  app.innerHTML=simpleHead('Fizetés',`Rendelésszám: ${esc(o.id)}`,[['Kosár','#/kosar'],['Áttekintés','#/penztar/attekintes'],['Fizetés']])+steps(3)+`<div class="wrap"><div class="cart"><div>${body}<div id="payErr" role="alert" style="color:var(--action);font-size:.85rem;font-weight:600;margin-top:10px"></div><a href="#/penztar/attekintes" class="btn btn-soft" style="margin-top:12px">Vissza az áttekintéshez</a></div>${orderSummary(o)}</div></div>`;
   const btn=$('#payBtn'),f=$('#payF');
   if(t==='card'){
     const cn=$('#cn'),ce=$('#ce');
@@ -1308,7 +1322,7 @@ window.addEventListener('hashchange',()=>{
   const p=location.hash.split('?')[0];
   const samePage=p===lastPath; lastPath=p;
   route();
-  if(!samePage){ window.scrollTo({top:0,behavior:'instant'}); app.focus({preventScroll:true}); }
+  if(!samePage){ window.scrollTo({top:0,behavior:'instant'}); const h1=$('#app h1'); if(h1){ h1.setAttribute('tabindex','-1'); h1.focus({preventScroll:true}); } else app.focus({preventScroll:true}); }
 });
 window.addEventListener('scroll',()=>$('#hdr').classList.toggle('scrolled',scrollY>10),{passive:true});
 // Esc a lenyíló menüben: bezárja, és a fókusz a „Termékeink” linkre kerül
