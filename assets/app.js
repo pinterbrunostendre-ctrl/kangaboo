@@ -821,7 +821,13 @@ function pageProduct(id){
 }
 
 /* ---------- cart, favourites ---------- */
-const SHIP={pickup:['Átvétel áruházban',0],gls_pt:['GLS csomagpont',1190],mpl_pt:['MPL csomagautomata / pont',1290],gls:['GLS házhozszállítás',1590],mpl:['MPL házhozszállítás',2990]};
+const SHIP={pickup:['Átvétel áruházban',0],gls_pt:['GLS csomagpont',1190],mpl_pt:['MPL csomagautomata / pont',1290],gls:['GLS házhozszállítás',1590],mpl:['MPL házhozszállítás',2990],email:['E-mailben küldjük',0]};
+// csak ajándékutalvány a kosárban: e-mail vagy díszdobozos áruházi átvétel, díj nélkül
+const giftOnly=items=>items.length>0&&items.every(x=>x.p.gift);
+const shipOpts=gift=>gift?['email','pickup']:Object.keys(SHIP).filter(k=>k!=='email');
+const shipFor=gift=>{ let s=store.get('ship','gls'); if(!shipOpts(gift).includes(s)){ s=gift?'email':'gls'; store.set('ship',s); } return s; };
+const shipLabel=(k,gift)=>gift&&k==='pickup'?'Átvétel áruházban, díszdobozban':SHIP[k][0];
+const shipRadios=(ship,gift,free)=>`<div class="ship-opt">${shipOpts(gift).map(k=>`<label><input type="radio" name="ship" value="${k}" ${k===ship?'checked':''}>${shipLabel(k,gift)}<span>${k==='pickup'||k==='email'||free?'Ingyenes':ft(SHIP[k][1])}</span></label>`).join('')}</div>`;
 function pageCart(){
   document.title='Kosár – Kangaboo';
   if(!cardsReady(cart.map(x=>x.id))) return need(()=>ensureCards(cart.map(x=>x.id)).then(pruneState),pageCart,'list');
@@ -831,10 +837,10 @@ function pageCart(){
     app.innerHTML=simpleHead('Kosár','',[['Kosár']])+`<div class="wrap" style="padding-bottom:90px"><div class="empty">${icon('i-bag')}<h3>A kosarad üres</h3><p>Nézz körül kategóriáink között, vagy válogass aktuális akcióinkból.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary" href="#/kategoriak">Vásárlás</a><a class="btn btn-ghost" href="#/akciok">Akciók</a></div></div></div>`;
     return;
   }
-  const ship=store.get('ship','gls');
+  const gift=giftOnly(items), ship=shipFor(gift);
   const sub=items.reduce((a,x)=>a+(x.p.p||0)*x.q,0);
   const free=sub>=30000;
-  const shipCost=ship==='pickup'||free?0:SHIP[ship][1];
+  const shipCost=free?0:SHIP[ship][1];
   app.innerHTML=simpleHead('Kosár',`${items.reduce((a,x)=>a+x.q,0)} termék a kosaradban`,[['Kosár']])+`<div class="wrap"><div class="cart">
     <div class="citems">${items.map((x,i)=>`<div class="citem">
       <a href="#/termek/${x.p.i}">${x.p.m?`<img src="${esc(img(x.p))}" alt="" onerror="imgFail(this)">`:'<span class="ph"></span>'}</a>
@@ -843,8 +849,8 @@ function pageCart(){
     </div>`).join('')}</div>
     <aside class="summary">
       <h3>Összesítés</h3>
-      <div class="ship-bar">${free?'<b>🎉 Ingyenes szállítás!</b>':ship==='pickup'?`Az áruházi átvétel ingyenes. Házhozszállításnál és csomagpontnál még <b>${ft(30000-sub)}</b> hiányzik az ingyenes szállításhoz.`:`Még <b>${ft(30000-sub)}</b> és ingyenes a szállítás`}<div class="bar"><i style="width:${Math.min(100,sub/300)}%"></i></div></div>
-      <div class="ship-opt">${Object.entries(SHIP).map(([k,v])=>`<label><input type="radio" name="ship" value="${k}" ${k===ship?'checked':''}>${v[0]}<span>${k==='pickup'||free?'Ingyenes':ft(v[1])}</span></label>`).join('')}</div>
+      <div class="ship-bar">${gift?'Az ajándékutalványt e-mailben, ingyenesen küldjük. Az áruházban díszdobozban is átveheted.':free?'<b>🎉 Ingyenes szállítás!</b>':ship==='pickup'?`Az áruházi átvétel ingyenes. Házhozszállításnál és csomagpontnál még <b>${ft(30000-sub)}</b> hiányzik az ingyenes szállításhoz.`:`Még <b>${ft(30000-sub)}</b> és ingyenes a szállítás`}${gift?'':`<div class="bar"><i style="width:${Math.min(100,sub/300)}%"></i></div>`}</div>
+      ${shipRadios(ship,gift,free)}
       <div class="srow"><span>Részösszeg</span><span>${ft(sub)}</span></div>
       <div class="srow"><span>Szállítás</span><span>${shipCost?ft(shipCost):'Ingyenes'}</span></div>
       <div class="srow total"><span>Végösszeg</span><span>${ft(sub+shipCost)}</span></div>
@@ -879,7 +885,7 @@ const PAY={
   cod:['Utánvét',590,'Készpénzzel vagy bankkártyával a futárnál.','offline'],
   store:['Fizetés az áruházban',0,'Készpénzzel vagy bankkártyával átvételkor.','offline']
 };
-const payOptsFor=ship=>Object.keys(PAY).filter(k=>ship==='pickup'?k!=='cod':k!=='store');
+const payOptsFor=ship=>Object.keys(PAY).filter(k=>ship==='pickup'?k!=='cod':ship==='email'?k!=='cod'&&k!=='store':k!=='store');
 const BANK={name:'Kangaboo Kft.',bank:'OTP Bank',acc:'11773016-01234567-00000000'};
 // Luhn-ellenőrzés kártyaszámra (szóközök nélkül)
 const luhn=n=>{n=String(n).replace(/\D/g,'');if(n.length<12||n.length>19)return false;let s=0;for(let i=0;i<n.length;i++){let d=+n[n.length-1-i];if(i%2){d*=2;if(d>9)d-=9}s+=d}return s%10===0;};
@@ -892,10 +898,10 @@ function pageCheckout(){
   if(!items.length){ go('#/kosar'); return; }
   const f=store.get('checkout',{}); const u=store.get('user',null);
   if(u) ['name','email','phone','zip','city','addr'].forEach(k=>{ if(!f[k]&&u[k]) f[k]=u[k]; });
-  let ship=store.get('ship','gls');
+  const gift=giftOnly(items); let ship=shipFor(gift);
   const draw=()=>{
     const sub=items.reduce((a,x)=>a+(x.p.p||0)*x.q,0), free=sub>=30000;
-    const shipCost=ship==='pickup'||free?0:SHIP[ship][1];
+    const shipCost=free?0:SHIP[ship][1];
     const payOpts=payOptsFor(ship);
     let pay=f.pay&&payOpts.includes(f.pay)?f.pay:payOpts[0];
     const payCost=PAY[pay][1];
@@ -908,7 +914,8 @@ function pageCheckout(){
           <div class="field"><label for="fe">E-mail cím *</label><input id="fe" name="email" type="email" autocomplete="email" required value="${v('email')}"></div>
         </div>
         <div class="form-card"><h3>2. Szállítási mód</h3>
-          <div class="ship-opt">${Object.entries(SHIP).map(([k,o])=>`<label><input type="radio" name="ship" value="${k}" ${k===ship?'checked':''}>${o[0]}<span>${k==='pickup'||free?'Ingyenes':ft(o[1])}</span></label>`).join('')}</div>
+          ${shipRadios(ship,gift,free)}
+          ${ship==='email'?'<p class="muted" style="font-size:.84rem">Az utalványt a megadott e-mail címre küldjük, a fizetés után azonnal.</p>':''}
           ${ship==='pickup'?`<div class="field"><label for="fs">Átvételi áruház *</label><select id="fs" name="store" required>${STORES.map(st=>`<option ${f.store===st[0]?'selected':''}>${esc(st[0])}</option>`).join('')}</select></div><p class="muted" style="font-size:.84rem">A csomag 1–3 munkanapon belül érkezik az áruházba, ahol 5 napig veheted át.</p>`:''}
           ${ship.endsWith('_pt')?`<div class="field"><label for="fpt">Csomagpont neve / címe *</label><input id="fpt" name="point" required value="${v('point')}" placeholder="Pl. GLS CsomagPont – Budapest, Váci út 1."></div><p class="muted" style="font-size:.84rem">Nagy méretű vagy nehéz termékek csomagpontra nem kérhetők.</p>`:''}
           ${ship==='gls'||ship==='mpl'?`<div class="row2"><div class="field"><label for="fz">Irányítószám *</label><input id="fz" name="zip" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{4}" value="${v('zip')}"></div><div class="field"><label for="fc">Település *</label><input id="fc" name="city" autocomplete="address-level2" required value="${v('city')}"></div></div>
@@ -950,7 +957,7 @@ function pageCheckout(){
       $$('.field input,.field select',form).forEach(el=>el.style.borderColor='');
       if(bad.length){ bad.forEach(el=>{ if(el.closest('.field')) el.style.borderColor='var(--action)'; }); $('#coErr').textContent=bad.some(el=>el.name==='terms')&&bad.length===1?'Kérjük, fogadd el az ÁSZF-et.':'Kérjük, töltsd ki helyesen a megjelölt mezőket.'; bad[0].focus(); return; }
       const order={id:'KB'+Date.now().toString().slice(-8),date:new Date().toISOString(),customer:{name:f.name,email:f.email,phone:f.phone,company:f.company?{name:f.cname,vat:f.vat}:null},
-        shipping:{method:ship,label:SHIP[ship][0],cost:shipCost,store:ship==='pickup'?f.store:null,point:ship.endsWith('_pt')?f.point:null,address:(ship==='gls'||ship==='mpl')?{zip:f.zip,city:f.city,addr:f.addr}:null},
+        shipping:{method:ship,label:shipLabel(ship,gift),cost:shipCost,store:ship==='pickup'?f.store:null,point:ship.endsWith('_pt')?f.point:null,address:(ship==='gls'||ship==='mpl')?{zip:f.zip,city:f.city,addr:f.addr}:null},
         payment:{method:pay,label:PAY[pay][0],cost:payCost},note:f.note||'',newsletter:!!f.news,
         items:items.map(x=>({id:x.p.i,sku:(DET[x.p.i]||{}).sku||null,name:x.p.n,brand:x.p.b,size:x.sz||null,qty:x.q,price:x.p.p})),subtotal:sub,total:sub+shipCost+payCost};
       store.set('pendingOrder',order); go('#/penztar/attekintes');

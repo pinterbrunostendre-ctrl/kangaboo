@@ -98,5 +98,30 @@ if(want('t6')){ // kártyás fizetés, fiók, hírlevél, ajándékutalvány
   const ext=await ev("[...document.querySelectorAll('a[href*=\"kangaboo.hu/fiokom\"],a[href*=\"kangaboo.hu/hirlevel\"],a[href*=\"ajandekutalvany-666950\"]')].length");
   ok('t6 fiók/hírlevél/utalvány nem visz a régi oldalra',ext===0,ext);
 }
+// kosár beállítása localStorage-ből + újratöltés (a kosár a lapon belül memóriában él)
+const setCart=async(c,extra={})=>{await ev(`(()=>{localStorage.clear();localStorage.setItem('kb_cart',${JSON.stringify(JSON.stringify(c))});${Object.entries(extra).map(([k,v])=>`localStorage.setItem('kb_${k}',${JSON.stringify(JSON.stringify(v))});`).join('')}})()`);await ev('location.reload()');await sleep(3000);};
+const vals=async n=>ev(`[...document.querySelectorAll('input[name=${n}]')].map(e=>e.value).join(',')`);
+if(want('t7')){ // csak ajándékutalvány a kosárban
+  const G={id:'900010000',q:1};
+  await setCart([G],{ship:'gls',checkout:{pay:'cod'}});await go('#/kosar');
+  ok('t7 kosár: szállítás email,pickup',(await vals('ship'))==='email,pickup',await vals('ship'));
+  ok('t7 kosár: email kijelölve',await ev("document.querySelector('input[name=ship]:checked')?.value==='email'"));
+  const ct=await ev("document.querySelector('main').innerText");
+  ok('t7 kosár: ingyenes, nincs hiányzó-összeg szöveg',/Szállítás\s*Ingyenes/.test(ct)&&!/hiányzik az ingyenes|és ingyenes a szállítás/.test(ct),ct.slice(0,400));
+  await go('#/penztar');
+  ok('t7 pénztár: nincs címmező',await ev("!document.querySelector('#fz,#fc,#fa,#fpt')"));
+  ok('t7 pénztár: e-mailes fizetési módok',(await vals('pay'))==='card,apple,google,barion,transfer,milpay',await vals('pay'));
+  ok('t7 régi utánvét helyett érvényes mód',await ev("document.querySelector('input[name=pay]:checked')?.value==='card'"));
+  await ev("document.querySelector('input[name=ship][value=pickup]').click()");await sleep(300);
+  ok('t7 díszdobozos átvétel: áruházi fizetés is',(await vals('pay'))==='card,apple,google,barion,transfer,milpay,store'&&await ev("!!document.querySelector('#fs')"),await vals('pay'));
+  await ev("document.querySelector('input[name=ship][value=email]').click()");await sleep(300);
+  await ev("document.querySelector('input[name=pay][value=transfer]').click()");await sleep(300);
+  await ev(`(()=>{const s=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};s('fn','Kiss Anna');s('fp','+36 30 123 4567');s('fe','anna@example.com');document.querySelector('input[name=terms]').click();document.querySelector('#coBtn').click()})()`);await sleep(1200);
+  ok('t7 áttekintés: E-mailben küldjük',await ev("location.hash==='#/penztar/attekintes'&&/E-mailben küldjük/.test(document.querySelector('main').innerText)"),await ev('location.hash'));
+  await ev("document.querySelector('#revBtn').click()");await sleep(2500);
+  ok('t7 köszönőoldal',await ev("location.hash==='#/koszonjuk'"),await ev('location.hash'));
+  await setCart([G,{id:'1242948',sz:'27',q:1}],{ship:'email'});await go('#/kosar');
+  ok('t7 vegyes kosár: nincs email mód, gls kijelölve',!(await vals('ship')).includes('email')&&await ev("document.querySelector('input[name=ship]:checked')?.value==='gls'"),await vals('ship'));
+}
 ok('nincs JS-hiba',!errs.length,errs.join(' | '));
 ch.kill();process.exit(fail?1:0);
