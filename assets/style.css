@@ -288,14 +288,6 @@ section{padding:80px 0}
 @keyframes enter{from{opacity:0;translate:0 16px}}
 
 /* Előnyök sáv */
-.usp{padding:0;border-block:1px solid var(--line)}
-.usp .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
-.usp-item{display:flex;gap:14px;align-items:center;padding:22px 20px;transition:background .18s}
-.usp-item:hover{background:var(--soft)}
-.usp-item + .usp-item{border-left:1px solid var(--line)}
-.usp-item .ui{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
-.usp-item b{display:block;font-size:.98rem}
-.usp-item span{font-size:.88rem;color:var(--ink-2)}
 
 /* Főoldal: kategóriafal – az oldal egyetlen hangos eleme */
 .blocks{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:170px;gap:14px}
@@ -306,6 +298,11 @@ section{padding:80px 0}
 .block.big{grid-column:span 2;grid-row:span 2}
 .block.big h3{font-size:2.1rem}
 .block.wide{grid-column:span 2}
+/* főoldali csempék ikonjai: csak itt, hover-re enyhén elfordulnak */
+.block .bi{position:absolute;right:-12px;bottom:-14px;width:118px;height:118px;opacity:.9;stroke-width:1.3;transition:transform .3s var(--ease)}
+.block:hover .bi{transform:rotate(-6deg) scale(1.05)}
+.block.big .bi{width:220px;height:220px;right:-20px;bottom:-26px}
+.block:not(.big):not(.wide) .bi{width:78px;height:78px;right:-8px;bottom:-10px}
 
 /* Kampányok */
 .banners{display:grid;gap:14px;margin-bottom:24px}
@@ -601,9 +598,6 @@ section{padding:80px 0}
   .hero-grid,.advice,.pdp,.cart,.contact-grid,.gift-page{grid-template-columns:1fr}
   .hero-grid{gap:32px}
   .hero-deals{grid-template-columns:repeat(4,1fr)}
-  .usp .wrap{grid-template-columns:1fr 1fr}
-  .usp-item:nth-child(3){border-left:0}
-  .usp-item:nth-child(n+3){border-top:1px solid var(--line)}
   .blocks{grid-template-columns:repeat(4,1fr);grid-auto-rows:150px}
   .stores,.posts,.info-grid{grid-template-columns:1fr 1fr}
   .trio{grid-template-columns:1fr}
@@ -633,15 +627,14 @@ section{padding:80px 0}
   .hero-search .btn{min-height:44px;width:44px;padding:0}
   .hero-search .btn span{display:none}
   .hero-deals{grid-template-columns:1fr 1fr}
-  .usp .wrap{grid-template-columns:1fr}
-  .usp-item{border-left:0!important;border-top:1px solid var(--line);padding:16px 4px}
-  .usp-item:first-child{border-top:0}
   .blocks{grid-template-columns:1fr 1fr;grid-auto-rows:132px;gap:10px}
   .block{padding:16px}
   .block h3{font-size:1.15rem}
   .block.big{grid-column:span 2;grid-row:span 1}
   .block.big h3{font-size:1.5rem}
   .block.wide{grid-column:span 2}
+  .block.big .bi{width:140px;height:140px}
+  .block .bi{width:84px;height:84px}
   .products,.listing .products{grid-template-columns:1fr 1fr;gap:18px 12px}
   .rail{grid-auto-columns:72%}
   .prod h3{font-size:.9rem}
@@ -672,3 +665,24 @@ section{padding:80px 0}
 .side-card.news img{width:64px;height:64px;justify-self:center}
 .hero h1{max-width:17ch}
 .block .n{z-index:1}
+
+/* Pénztár: fizetési módok leírással, tárcás gomb, űrlap-visszajelzés */
+.pay-opt label{align-items:flex-start;padding:10px 12px}
+.pay-opt input{margin-top:3px}
+.pay-opt b{display:block;font-weight:600}
+.pay-opt small,.ship-opt small{display:block;color:var(--muted);font-size:.8rem;font-weight:400;line-height:1.4}
+.btn-wallet{background:#000;color:#fff}
+.btn-wallet:hover{background:#222}
+.form-ok{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--lime-t);color:var(--ok);font-weight:600}
+.advice .ad-l h1{font-size:clamp(1.75rem,3vw,2.4rem);margin:0 0 1rem}
+
+/* Fiókom */
+.acc-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
+.orders{display:grid;gap:10px}
+.order-row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.order-row:first-child{border-top:0}
+.pill{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:var(--lime-t);color:var(--ok);font-size:.78rem;font-weight:700}
+.pts-card{background:var(--sun-t);border:0}
+.pts{font-family:var(--display);font-size:2.6rem;font-weight:800;line-height:1.1;color:var(--ink)}
+.pts span{font-size:1.1rem}
+@media (max-width:900px){.acc-grid{grid-template-columns:1fr}}

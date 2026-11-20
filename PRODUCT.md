@@ -18,7 +18,7 @@ A Hungarian baby and children's chain that combines a 12 925-product webshop wit
 ## Capabilities and Constraints
 - Static HTML/CSS/JS single-page app (hash routes), hosted on GitHub Pages; product catalogue is a snapshot (data/, as of 2026-11-13) loaded on demand.
 - Images load from kangaboo.hu and need `referrer: no-referrer` (hotlink protection).
-- No backend: an order goes to `window.KB_ORDER_ENDPOINT` when set, otherwise it opens a pre-filled e-mail to info@kangaboo.hu. Contact and callback forms open a pre-filled e-mail to info@kangaboo.hu. Newsletter sign-up goes to the official kangaboo.hu/hirlevel page. Account goes to kangaboo.hu/fiokom.
+- Purpose now: the company's leaders evaluate the site, so every flow must work end to end with no sign of a demo. No backend yet: checkout (8 payment methods → review → payment step → thank-you), account (#/fiokom), newsletter (#/hirlevel), gift vouchers and the contact/callback forms all complete in the browser (localStorage). An order is also POSTed to `window.KB_ORDER_ENDPOINT` and forms to `window.KB_FORM_ENDPOINT` when set. Real payment contracts, a server and the real bank account (`BANK` in app.js) come before going live.
 - Search engines stay blocked (noindex) until the site moves to the real domain.
 
 ## Brand Commitments

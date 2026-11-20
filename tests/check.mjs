@@ -17,7 +17,7 @@ const size=w=>cmd('Emulation.setDeviceMetricsOverride',{width:w,height:900,devic
 await cmd('Runtime.enable');await size(1280);await cmd('Page.navigate',{url:BASE+'#/'});await sleep(3500);
 let fail=0;const ok=(name,cond,info='')=>{console.log((cond?'PASS ':'FAIL ')+name+(cond?'':'  → '+info));if(!cond)fail++;};
 const want=t=>!only.length||only.includes(t);
-const BANNED=/bemutat(?!ó$)|demó|demo\b|prototíp|új dizájn|levelező|árak és készlet|éles változat|simplepay|milpay/i;
+const BANNED=/bemutat(?!ó$)|demó|demo\b|prototíp|új dizájn|levelező|árak és készlet|éles változat|hamarosan/i;
 const ALLOWED=['Debreceni üzlet bemutató','Debreceni áruházunk bemutatója','Bemutató megnyitása','Termék tesztek'];
 const visible=async()=>{let t=await ev('document.body.innerText');ALLOWED.forEach(a=>t=t.split(a).join(''));return t;};
 
@@ -31,18 +31,21 @@ if(want('t2')){ // nincs bemutató-nyom, csak működő fizetés, valódi bolt k
   await go('#/termek/1242948',3500);await ev("addCart(1242948,'27',1)");
   await ev("localStorage.setItem('kb_ship',JSON.stringify('gls'))");await go('#/penztar');
   const pays=async()=>ev("[...document.querySelectorAll('input[name=pay]')].map(e=>e.value).join(',')");
-  ok('t2 fizetés házhoz: csak utánvét',(await pays())==='cod',await pays());
+  ok('t2 fizetés házhoz: minden mód, áruházi nélkül',(await pays())==='card,apple,google,barion,transfer,milpay,cod',await pays());
   ok('t2 pénztár szövege tiszta',!BANNED.test(await visible()),(await visible()).match(BANNED)?.[0]);
   await ev("document.querySelector('input[name=ship][value=pickup]')?.click()");await sleep(300);
-  ok('t2 fizetés átvételnél: csak áruházi, kiválasztva',(await pays())==='store'&&await ev("document.querySelector('input[name=pay]:checked')?.value==='store'"),await pays());
-  await ev(`(()=>{const s=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};s('fn','Kiss Anna');s('fp','+36 30 123 4567');s('fe','anna@example.com');document.querySelector('input[name=terms]').click();window.__h=location.href;})()`);
-  await ev("document.querySelector('#coBtn').click()");await sleep(2500);
+  ok('t2 fizetés átvételnél: utánvét nélkül',(await pays())==='card,apple,google,barion,transfer,milpay,store',await pays());
+  await ev("document.querySelector('input[name=pay][value=store]').click()");await sleep(300);
+  await ev(`(()=>{const s=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};s('fn','Kiss Anna');s('fp','+36 30 123 4567');s('fe','anna@example.com');document.querySelector('input[name=terms]').click();})()`);
+  await ev("document.querySelector('#coBtn').click()");await sleep(1200);
+  ok('t2 áttekintés lépés',await ev("location.hash==='#/penztar/attekintes'"),await ev('location.hash'));
+  await ev("document.querySelector('#revBtn').click()");await sleep(2500);
   const ty=await visible();
-  ok('t2 köszönőoldal e-mailes módban nem állítja, hogy megkaptuk',/köszönjük a rendelésed/i.test(ty)&&/amint megérkezik/i.test(ty)&&!/megkaptuk/i.test(ty),ty.slice(0,300));
-  ok('t2 köszönőoldal: nincs levelezős szöveg',!BANNED.test(ty),ty.match(BANNED)?.[0]);
+  ok('t2 köszönőoldal: megkaptuk + rendelésszám',/megkaptuk a rendelésed/i.test(ty)&&/Rendelésszám: KB\d{8}/.test(ty),ty.slice(0,300));
+  ok('t2 köszönőoldal tiszta',!BANNED.test(ty),ty.match(BANNED)?.[0]);
   await go('#/termek/1242948',3500);await ev("addCart(1242948,'27',1)");
-  await ev("localStorage.setItem('kb_ship',JSON.stringify('gls'));localStorage.setItem('kb_checkout',JSON.stringify({pay:'card'}))");await go('#/penztar');
-  ok('t2 régi pay=card nem tör el',(await pays())==='cod'&&await ev("!!document.querySelector('input[name=pay]:checked')"),await pays());
+  await ev("localStorage.setItem('kb_ship',JSON.stringify('gls'));localStorage.setItem('kb_checkout',JSON.stringify({pay:'store'}))");await go('#/penztar');
+  ok('t2 érvénytelen régi fizetési mód nem tör el',await ev("document.querySelector('input[name=pay]:checked')?.value==='card'"),await ev("document.querySelector('input[name=pay]:checked')?.value"));
 }
 if(want('t2')){ // leírás nélküli termékoldal se utaljon bemutatóra
   await go('#/kategoria/660000',3000);const ids=await ev("[...document.querySelectorAll('.prod a[href^=\"#/termek/\"]')].map(a=>a.getAttribute('href')).filter((x,i,l)=>l.indexOf(x)===i).slice(0,30)");
@@ -52,7 +55,10 @@ if(want('t2')){ // leírás nélküli termékoldal se utaljon bemutatóra
 }
 if(want('t3')){ // ikonmaradványok
   const css=readFileSync(new URL('../assets/style.css',import.meta.url),'utf8');
-  for(const s of ['.block .bi','.hero-tile','.mi .icon','.ph-art'])ok('t3 CSS-ből törölve: '+s,!css.includes(s));
+  for(const s of ['.hero-tile','.mi .icon','.ph-art'])ok('t3 CSS-ből törölve: '+s,!css.includes(s));
+  await go('#/');
+  ok('t3 főoldali csempéken van ikon (10)',await ev("document.querySelectorAll('.blocks .block svg.bi').length")===10,await ev("document.querySelectorAll('.blocks .block svg.bi').length"));
+  ok('t3 kategóriaikon csak a főoldali csempéken',await ev("[...document.querySelectorAll('use[href^=\"#c-\"]')].every(u=>u.closest('.blocks'))"));
   await go('#/');await ev("const q=document.querySelector('#q');q.value='cipő';q.dispatchEvent(new Event('focus'));q.dispatchEvent(new Event('input'))");await sleep(2500);
   ok('t3 kategóriajavaslat: nincs üres négyzet',await ev("document.querySelectorAll('#suggest a[href*=\"kategoria\"]').length>0&&!document.querySelector('#suggest a[href*=\"kategoria\"] span.ph')"));
   ok('t3 kategóriajavaslat: termékfotó',await ev("!!document.querySelector('#suggest a[href*=\"kategoria\"] img')"));
@@ -71,6 +77,26 @@ if(want('t5')){ // 375 px: nincs vízszintes görgetés
   await size(375);
   for(const h of ['#/','#/kategoria/500000','#/termek/1242948','#/kosar','#/penztar']){await go(h);ok('t5 375px nincs túlcsordulás: '+h,await ev('document.documentElement.scrollWidth<=innerWidth'),await ev('document.documentElement.scrollWidth'));}
   await size(1280);
+}
+if(want('t6')){ // kártyás fizetés, fiók, hírlevél, ajándékutalvány
+  await go('#/termek/1242948',3500);await ev("addCart(1242948,'27',1)");
+  await ev("localStorage.setItem('kb_ship',JSON.stringify('gls'));localStorage.setItem('kb_checkout',JSON.stringify({pay:'card',name:'Kiss Anna',phone:'+36 30 123 4567',email:'anna@example.com',zip:'1111',city:'Budapest',addr:'Fő utca 1.'}))");
+  await go('#/penztar');await ev("document.querySelector('input[name=terms]').click();document.querySelector('#coBtn').click()");await sleep(1200);
+  await ev("document.querySelector('#revBtn').click()");await sleep(1200);
+  ok('t6 kártyás fizetési lépés',await ev("location.hash==='#/penztar/fizetes'&&!!document.querySelector('#cn')"));
+  await ev("(()=>{document.querySelector('#cn').value='4111111111111112';document.querySelector('#ce').value='12/29';document.querySelector('#cv').value='123';document.querySelector('#payF').requestSubmit()})()");await sleep(400);
+  ok('t6 hibás kártyaszám elutasítva',await ev("location.hash==='#/penztar/fizetes'&&/Érvénytelen kártyaszám/.test(document.querySelector('#payF').innerText)"));
+  await ev("(()=>{document.querySelector('#cn').value='4111 1111 1111 1111';document.querySelector('#payF').requestSubmit()})()");await sleep(2600);
+  ok('t6 kártyás fizetés → Kifizetve',await ev("location.hash==='#/koszonjuk'&&/Kifizetve/.test(document.querySelector('main').innerText)"));
+  await go('#/fiokom');
+  await ev("(()=>{const f=document.querySelector('#accReg');f.name.value='Kiss Anna';f.email.value='anna@example.com';f.pw.value='jelszo123';f.terms.checked=true;f.requestSubmit()})()");await sleep(800);
+  ok('t6 regisztráció után a fiókban a rendelés látszik',await ev("/Szia, Anna/.test(document.querySelector('main h1').innerText)&&/KB\\d{8}/.test(document.querySelector('.orders')?.innerText||'')"));
+  await go('#/hirlevel');await ev("(()=>{const f=document.querySelector('#nlF');f.name.value='Anna';f.email.value='anna@example.com';f.terms.checked=true;f.requestSubmit()})()");await sleep(400);
+  ok('t6 hírlevél feliratkozás',await ev("/Köszönjük, Anna/.test(document.querySelector('main').innerText)"));
+  await go('#/ajandekutalvany');await ev("document.querySelector('#giftAmt [data-a=\"20000\"]').click();document.querySelector('#giftAdd').click()");await go('#/kosar');
+  ok('t6 ajándékutalvány a kosárban',await ev("/ajándékutalvány – 20\\s000\\sFt/i.test(document.querySelector('main').innerText)"));
+  const ext=await ev("[...document.querySelectorAll('a[href*=\"kangaboo.hu/fiokom\"],a[href*=\"kangaboo.hu/hirlevel\"],a[href*=\"ajandekutalvany-666950\"]')].length");
+  ok('t6 fiók/hírlevél/utalvány nem visz a régi oldalra',ext===0,ext);
 }
 ok('nincs JS-hiba',!errs.length,errs.join(' | '));
 ch.kill();process.exit(fail?1:0);

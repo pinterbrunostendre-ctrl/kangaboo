@@ -17,9 +17,11 @@ Nyisd meg az `index.html` fájlt böngészőben, vagy tedd fel bármilyen statik
 | `#/akciok`, `#/ujdonsagok` | Akciós és új termékek, főkategória-szűrővel |
 | `#/markak`, `#/marka/<név>` | Márkák A–Z és márkaoldalak |
 | `#/kereses?q=` | Keresés (ékezetfüggetlen), azonnali javaslatokkal a fejlécben |
-| `#/ajandekutalvany` | Ajándékutalvány (a vásárlás a kangaboo.hu termékoldalán) |
+| `#/ajandekutalvany` | Ajándékutalvány: címlet választása, kosárba tehető |
 | `#/kosar`, `#/penztar`, `#/koszonjuk` | Kosár, pénztár, visszaigazolás |
 | `#/kedvencek` | Kedvencek |
+| `#/penztar/attekintes`, `#/penztar/fizetes` | Rendelés áttekintése, fizetési lépés (kártya, Apple/Google Pay, MilPay) |
+| `#/fiokom`, `#/hirlevel` | Fiók (belépés, regisztráció, rendeléseim, pontok), hírlevél-feliratkozás |
 | `#/uzleteink`, `#/szallitas`, `#/kapcsolat`, `#/tanacsadas`, `#/torzsvasarlo` | Információs oldalak |
 
 ## Mappák
