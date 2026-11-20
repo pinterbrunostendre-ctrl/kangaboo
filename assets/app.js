@@ -859,12 +859,11 @@ function pageProduct(id){
         </dl>
       </section>
       <div class="acc">
-        <details open><summary>Termékleírás${icon('i-chev')}</summary><div class="acc-body">${hasDesc?`<ul>${d.d.map(x=>`<li>${esc(x.replace(/^[•\-–]\s*/,''))}</li>`).join('')}</ul>`:`<div class="desc-later"><p>A termék részletes leírását a kangaboo.hu-n találod.</p><a href="${ORIGIN+esc(p.u)}" target="_blank" rel="noopener">${icon('i-ext','xs')}A termék megtekintése a <span style="white-space:nowrap">kangaboo.hu-n</span></a></div>`}</div></details>
+        <details open><summary>Termékleírás${icon('i-chev')}</summary><div class="acc-body">${hasDesc?`<ul>${d.d.map(x=>`<li>${esc(x.replace(/^[•\-–]\s*/,''))}</li>`).join('')}</ul>`:`<div class="desc-later"><p>Kérdésed van a termékről? Munkatársaink szívesen segítenek: hívd a <a href="tel:+36205396930">+36 20 539 6930</a> számot, vagy <a href="#/kapcsolat">írj nekünk</a>.</p></div>`}</div></details>
         <details><summary>Szállítás és fizetés${icon('i-chev')}</summary><div class="acc-body"><ul><li>Átvétel áruházban: ingyenes</li><li>GLS / MPL csomagpont: 1 190 / 1 290 Ft</li><li>Házhozszállítás GLS / MPL: 1 590 / 2 990 Ft</li><li>30 000 Ft felett a szállítás ingyenes</li><li>Fizetés: utánvéttel (+590 Ft) vagy az áruházban, átvételkor</li></ul></div></details>
         <details><summary>Elérhetőség áruházainkban${icon('i-chev')}</summary><div class="acc-body"><p style="margin-bottom:10px">Online rendelés után ezekben az áruházakban veheted át:</p><div class="avail">${STORES.map(st=>`<div><span>${esc(st[0])}</span></div>`).join('')}</div></div></details>
         <details><summary>Tanácsra van szükséged?${icon('i-chev')}</summary><div class="acc-body"><p>Hívd ügyfélszolgálatunkat (<a href="tel:+36205396930">+36 20 539 6930</a>, H–P 8–15h), vagy <a href="#/tanacsadas" style="text-decoration:underline">kérj ingyenes szakmai tanácsadást</a>.</p></div></details>
       </div>
-      ${hasDesc?`<a class="ext" href="${ORIGIN+esc(p.u)}" target="_blank" rel="noopener">${icon('i-ext','xs')}Megnyitás az eredeti kangaboo.hu oldalon</a>`:''}
     </div>
   </div>
   ${related.length?`<section style="padding:20px 0 60px"><div class="sec-head"><div><h2>Ezek is érdekelhetnek</h2></div>${railNav('railRel')}</div><div class="rail" id="railRel">${related.map(card).join('')}</div></section>`:''}
@@ -1252,7 +1251,7 @@ function pageLoyal(){
   document.title='Törzsvásárlói program – Kangaboo';
   // a kangaboo.hu/torzsvasarlok szabályai
   app.innerHTML=simpleHead('Törzsvásárlói program','Gyűjts pontokat minden vásárlással, és váltsd be őket kedvezményre a következő alkalommal.',[['Törzsvásárlói program']])+`
-  <div class="wrap" style="padding-bottom:40px">${trioHTML().replace('<div class="wrap trio">','<div class="trio">').replace(/<a href="#\/torzsvasarlo" class="btn btn-light">[^<]*<\/a>/,'<a href="https://kangaboo.hu/torzsvasarlok" target="_blank" rel="noopener" class="btn btn-light">Részletes szabályzat a kangaboo.hu-n</a>')}</div>
+  <div class="wrap" style="padding-bottom:40px">${trioHTML().replace('<div class="wrap trio">','<div class="trio">').replace(/<a href="#\/torzsvasarlo" class="btn btn-light">[^<]*<\/a>/,'<a href="https://kangaboo.hu/torzsvasarlok" target="_blank" rel="noopener" class="btn btn-light">Részletes szabályzat</a>')}</div>
   <div class="wrap" style="padding-bottom:96px"><div class="info-card"><h3>A program szabályai</h3>
     <ol class="rules">
       <li>Minden 100 Ft vásárlás után 2 pontot írunk jóvá a törzsvásárlói kártyádon.</li>

@@ -196,5 +196,14 @@ if(want('t10')){ // szűrők és rendezés a címben
   await ev("document.querySelector('#activeF [data-i]')?.click()");await sleep(1500);
   ok('t10 chip törlése: lista tele, marka eltűnik',await ev("document.querySelectorAll('#grid .prod').length")>0&&!/marka=/.test(await ev('location.hash')),await ev('location.hash'));
 }
+if(want('t11')){ // végső átnézés: nem utalunk egy „eredeti” másik oldalra
+  const leak="/eredeti kangaboo|a kangaboo\\.hu-n/i.test(document.querySelector('main').innerText)";
+  await go('#/termek/1242948',3500);
+  ok('t11 termékoldal (leírással): nincs „eredeti oldal” link',!(await ev(leak)));
+  await go('#/kategoria/660000',3000);const ids=await ev("[...new Set([...document.querySelectorAll('.prod a[href^=\"#/termek/\"]')].map(a=>a.getAttribute('href')))].slice(0,30)");
+  let found=null;for(const h of ids){await go(h,1500);if(await ev("!!document.querySelector('.desc-later')")){found=h;break;}}
+  ok('t11 leírás nélküli termék: nem küld a kangaboo.hu-ra, segítséget ad',!!found&&!(await ev(leak))&&await ev("!!document.querySelector('.desc-later a[href^=\"tel:\"]')&&!!document.querySelector('.desc-later a[href=\"#/kapcsolat\"]')"),found);
+  await go('#/torzsvasarlo');ok('t11 törzsvásárlói oldal: nincs „a kangaboo.hu-n”',!(await ev(leak)));
+}
 ok('nincs JS-hiba',!errs.length,errs.join(' | '));
 ch.kill();process.exit(fail?1:0);

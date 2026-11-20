@@ -22,6 +22,7 @@ Nyisd meg az `index.html` fájlt böngészőben, vagy tedd fel bármilyen statik
 | `#/kedvencek` | Kedvencek |
 | `#/penztar/attekintes`, `#/penztar/fizetes` | Rendelés áttekintése, fizetési lépés (kártya, Apple/Google Pay, MilPay) |
 | `#/fiokom`, `#/hirlevel` | Fiók (belépés, regisztráció, rendeléseim, pontok), hírlevél-feliratkozás |
+| `#/babakelengye` | Kipipálható babakelengye-lista (a régi oldal tételei), nyomtatható |
 | `#/uzleteink`, `#/szallitas`, `#/kapcsolat`, `#/tanacsadas`, `#/torzsvasarlo` | Információs oldalak |
 
 ## Mappák
@@ -58,9 +59,11 @@ A kangaboo.hu kb. 1 000 termékoldal lekérése után letiltotta a további let�
 
 ## Űrlapok és rendelés (szerver nélkül)
 
-- **Rendelés:** ha az `index.html`-ben be van állítva a `window.KB_ORDER_ENDPOINT`, a pénztár JSON-rendelést küld oda (POST). Ha nincs, a rendelés kitöltött e-mailként nyílik meg a vásárló levelezőjében az info@kangaboo.hu címre.
-- **Kapcsolat és visszahívás:** kitöltött e-mail az info@kangaboo.hu címre.
-- **Hírlevél, fiók, babakelengye, blog, ajándékutalvány:** a hivatalos kangaboo.hu oldalakra visznek.
+- **Rendelés:** ha az `index.html`-ben be van állítva a `window.KB_ORDER_ENDPOINT`, a pénztár JSON-rendelést küld oda (POST). Ha nincs, a rendelés a böngészőben rögzül (localStorage), és a köszönőoldal, valamint a Fiókom alatt jelenik meg.
+- **Kapcsolat és visszahívás:** az oldalon belül visszajelez; ha be van állítva a `window.KB_FORM_ENDPOINT`, oda POST-olja.
+- **Hírlevél, fiók, babakelengye, ajándékutalvány:** az oldalon belül működnek (localStorage). Csak az ajándékutalványt tartalmazó kosár e-mailes kézbesítést vagy díszdobozos áruházi átvételt kínál, díj nélkül.
+- **Szűrők:** a lista szűrői és rendezése a címben vannak (`?akcio=1&marka=…&rend=asc`), így a link megosztható.
+- **Külső oldalak maradnak:** blog, jogi dokumentumok (ÁSZF, adatvédelem, elállás, akciós szabályzatok), Termék tesztek, Primigi cipők, az áruházak fotógalériái.
 
 ## Élesítés előtt
 
