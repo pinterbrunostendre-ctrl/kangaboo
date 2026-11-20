@@ -703,7 +703,7 @@ section{padding:80px 0}
 .kel-item a{flex:none;font-size:.86rem;font-weight:600;color:var(--action)}
 @media print{
   header.site,footer,.topbar,.kel-bar button,.kel-item a,.crumbs,nav,#toast{display:none!important}
-  .kel-groups{columns:2}.kel-group{border-color:#999}
+  .kel-groups{columns:2}.kel-group{border-color:var(--line)}
   .kel-item input:checked+span{text-decoration:none;color:inherit}
 }
 

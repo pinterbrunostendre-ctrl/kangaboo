@@ -197,6 +197,7 @@ if(want('t10')){ // szűrők és rendezés a címben
   ok('t10 chip törlése: lista tele, marka eltűnik',await ev("document.querySelectorAll('#grid .prod').length")>0&&!/marka=/.test(await ev('location.hash')),await ev('location.hash'));
 }
 if(want('t11')){ // végső átnézés: nem utalunk egy „eredeti” másik oldalra
+  ok('t11 babakelengye CSS: csak színtokenek',!/\.kel[^{]*\{[^}]*#[0-9a-f]{3,6}/i.test(readFileSync(new URL('../assets/style.css',import.meta.url),'utf8')));
   const leak="/eredeti kangaboo|a kangaboo\\.hu-n/i.test(document.querySelector('main').innerText)";
   await go('#/termek/1242948',3500);
   ok('t11 termékoldal (leírással): nincs „eredeti oldal” link',!(await ev(leak)));
