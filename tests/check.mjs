@@ -174,5 +174,27 @@ if(want('t9')){ // élő hibaüzenet, lépésjelző, fókusz
   await go('#/penztar');await ev("document.querySelector('input[name=terms]').click();document.querySelector('#coBtn').click()");await sleep(1200);
   ok('t9 utánvétnél nincs Fizetés lépés',await ev("[...document.querySelectorAll('.steps li')].map(l=>l.innerText.trim()).join('>')")==='Kosár>Adatok>Áttekintés');
 }
+if(want('t10')){ // szűrők és rendezés a címben
+  await go('#/kategoria/500000',3000);const hl=await ev('history.length');
+  await ev("(()=>{const s=document.querySelector('#sort');s.value='asc';s.dispatchEvent(new Event('change'))})()");await sleep(800);
+  await ev("document.querySelector('#fSale').click()");await sleep(800);
+  const h=await ev('location.hash');
+  ok('t10 cím: rend=asc és akcio=1',/rend=asc/.test(h)&&/akcio=1/.test(h),h);
+  ok('t10 nincs új előzmény',await ev('history.length')===hl);
+  await ev('location.reload()');await sleep(3500);
+  ok('t10 frissítés után: rendezés asc',await ev("document.querySelector('#sort').value==='asc'"));
+  ok('t10 frissítés után: Akciós chip',await ev("/Akciós/.test(document.querySelector('#activeF').innerText)"));
+  await go('#/kereses?q=babakocsi&rend=desc',3000);
+  const pr=await ev("[...document.querySelectorAll('#grid .prod')].slice(0,3).map(p=>+((p.querySelector('.price b, .price, .pr')||p).innerText.match(/[\\d\\s]+(?=\\s*Ft)/)||['0'])[0].replace(/\\s/g,''))");
+  ok('t10 keresés + rend=desc: csökkenő ár',pr.length>=2&&pr[0]>=pr[1]&&pr[1]>=(pr[2]??0),JSON.stringify(pr));
+  await go('#/kereses?q=babakocsi&rend=asc',3000);
+  const pa=await ev("[...document.querySelectorAll('#grid .prod')].slice(0,3).map(p=>+((p.querySelector('.price b')||p).innerText.match(/[\\d\\s]+(?=\\s*Ft)/)||['0'])[0].replace(/\\s/g,''))");
+  ok('t10 keresés + rend=asc: növekvő és eltér a desc-től',pa[0]<=pa[1]&&pa[0]<pr[0]&&await ev("document.querySelector('#sort').value==='asc'"),JSON.stringify(pa));
+  ok('t10 keresés: q megmarad',/q=babakocsi/.test(await ev('location.hash')),await ev('location.hash'));
+  await go('#/kategoria/500000?marka=NINCSILYEN',3000);
+  ok('t10 ismeretlen márka: 0 találat',await ev("document.querySelectorAll('#grid .prod').length")===0);
+  await ev("document.querySelector('#activeF [data-i]')?.click()");await sleep(1500);
+  ok('t10 chip törlése: lista tele, marka eltűnik',await ev("document.querySelectorAll('#grid .prod').length")>0&&!/marka=/.test(await ev('location.hash')),await ev('location.hash'));
+}
 ok('nincs JS-hiba',!errs.length,errs.join(' | '));
 ch.kill();process.exit(fail?1:0);

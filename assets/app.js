@@ -523,9 +523,31 @@ function trioHTML(){
 const SORTS={latest:'Legújabb elöl',pop:'Népszerűség',new:'Újdonságok elöl',asc:'Ár szerint növekvő',desc:'Ár szerint csökkenő',disc:'Legnagyobb kedvezmény',name:'Név (A–Z)'};
 const PAGE=24;
 let L=null; // current listing state
+// szűrők a címben: akcio, uj, marka*, meret*, min, max, rend (a q és k paraméter marad)
+const FKEYS=['akcio','uj','marka','meret','min','max','rend'];
+function readF(L,opt){
+  const u=new URLSearchParams(location.hash.split('?')[1]||'');
+  L.sale=u.get('akcio')==='1'; L.nw=u.get('uj')==='1';
+  L.brands=new Set(u.getAll('marka'));
+  const sz=new Map(opt.base.flatMap(p=>p.s||[]).map(x=>[String(x),x]));
+  L.sizes=new Set(u.getAll('meret').map(x=>sz.has(x)?sz.get(x):x));
+  L.min=/^\d+$/.test(u.get('min')||'')?u.get('min'):''; L.max=/^\d+$/.test(u.get('max')||'')?u.get('max'):'';
+  const rd=u.get('rend'); if(rd&&SORTS[rd]&&(opt.sorts||Object.keys(SORTS)).includes(rd)) L.sort=rd;
+}
+function writeF(L,opt){
+  const [path,qs]=location.hash.split('?'); const u=new URLSearchParams(qs||'');
+  FKEYS.forEach(k=>u.delete(k));
+  if(L.sale) u.set('akcio','1'); if(L.nw) u.set('uj','1');
+  L.brands.forEach(b=>u.append('marka',b)); L.sizes.forEach(x=>u.append('meret',x));
+  if(L.min) u.set('min',L.min); if(L.max) u.set('max',L.max);
+  if(L.sort!==(opt.defaultSort||'pop')) u.set('rend',L.sort);
+  const h=path+(u.toString()?'?'+u:'');
+  if(h!==location.hash) history.replaceState(null,'',h);
+  L.h=location.hash;
+}
 function listing(opt){
   // opt: {key, head, base[], chips:[{id,label,n,href,on}], defaultSort}
-  if(!L||L.key!==opt.key){ L={key:opt.key,brands:new Set(),sizes:new Set(),min:'',max:'',sale:false,nw:false,sort:opt.defaultSort||'pop',shown:PAGE,bq:''}; }
+  if(!L||L.key!==opt.key||location.hash!==L.h){ L={key:opt.key,brands:new Set(),sizes:new Set(),min:'',max:'',sale:false,nw:false,sort:opt.defaultSort||'pop',shown:PAGE,bq:''}; readF(L,opt); }
   app.innerHTML=`${opt.head}${opt.pre||''}
   <div class="wrap">
     ${opt.chips&&opt.chips.length?`<div class="chips">${opt.chips.map(c=>`<a class="chip ${c.on?'on':''}" href="${c.href}">${esc(c.label)} <span>${c.n}</span></a>`).join('')}</div>`:''}
@@ -655,6 +677,7 @@ function listing(opt){
     $('#more').innerHTML=res.length>L.shown?`<span class="muted" style="font-size:.85rem">${shown.length} / ${res.length} termék megjelenítve</span><div class="progress"><i style="width:${shown.length/res.length*100}%"></i></div><button class="btn btn-ghost" id="moreBtn">Továbbiak betöltése</button>`:(res.length>PAGE?`<span class="muted" style="font-size:.85rem">Mind a ${res.length} termék megjelenítve</span>`:'');
     const mb=$('#moreBtn'); if(mb) mb.onclick=()=>{ const n=L.shown; L.shown+=PAGE; draw(true,n); };
     if(!keepFilters) drawFilters();
+    writeF(L,opt);
   }
   draw();
 }
