@@ -90,10 +90,49 @@ const giftId=a=>String(900000000+a);            // id -> kártya (minden eddig b
 const FACETS = {};          // kulcs -> szűrőadat-sorok, eredeti sorrendben
 const NCARD = 512, SHARDS = {};
 let SEARCH = null, BRANDS = null, NAMES = null;
+// Futó kampányok (a kangaboo.hu-ról, 2026. 4. hét). Lejárat után maguktól eltűnnek; csere: ezt a két tömböt kell frissíteni.
+// rule: pontos kedvezmény márkára (és opcionálisan névben szereplő szóra), csak teljes árú termékre; „akár” kampánynál nincs (az ár nem ismert).
+const FI='assets/img/fooldal/';
+const CAMPAIGNS=[
+ {id:'AKC260331',name:'CYBEX Gold',brand:'CYBEX',title:'Stílus és biztonság felsőfokon',disc:'akár −20%',start:'2026-11-23',end:'2026-11-30',col:'var(--pink)',ct:'var(--pink-t)'},
+ {id:'AKC260332',name:'Britax Römer',brand:'BRITAX RÖMER',title:'Abszolút védelem minden kilométeren',disc:'Black Friday',start:'2026-11-15',end:'2026-11-30',col:'var(--info)',ct:'var(--blue-t)'},
+ {id:'AKC260333',name:'Joie',brand:'JOIE',title:'Praktikum minden napra',disc:'akár −25%',start:'2026-11-23',end:'2026-11-30',col:'var(--ink)',ct:'var(--lime-t)'},
+ {id:'AKC260337',name:'Kanodia',brand:'KANODIA',title:'Édes álmok és otthonos melegség',disc:'−15%',start:'2026-11-23',end:'2026-11-25',col:'var(--action)',ct:'var(--sun-t)',rule:[{b:['KANODIA'],pct:15}],picks:['1131307']},
+ {id:'AKC260339',name:'Huanger',brand:'HUANGER',title:'Készségfejlesztő csodák a gyerekszobában',disc:'−30%',start:'2026-11-23',end:'2026-11-29',col:'var(--action)',ct:'var(--orange-t)',rule:[{b:['HUANGER'],pct:30}],picks:['1327314','1249697']},
+ {id:'AKC260338',name:'BabySyS · MalPlay',brand:'MALPLAY',title:'Száguldó verdák és odapörkölt árak',disc:'−20–30%',start:'2026-11-23',end:'2026-11-29',col:'var(--pink)',ct:'var(--pink-t)',rule:[{b:['MALPLAY','BABYSYS'],w:/konyha/,pct:20},{b:['MALPLAY','BABYSYS'],w:/\bauto(k|t|s)?\b|kotro|munkagep|traktor|kamion|dompe/,pct:30}],picks:['1201955','1177686','1350045']},
+ {id:'AKC260340',name:'Name it · Geox',brand:'NAME IT',title:'Téli gardróbfrissítés tetőtől talpig',disc:'−20–30%',start:'2026-11-23',end:'2026-11-29',col:'var(--info)',ct:'var(--blue-t)',rule:[{b:['NAME IT'],pct:30},{b:['GEOX'],pct:20}],picks:['1327087','1337275','1359435','1359231']},
+ {id:'AKC260341',name:'Coccodrillo',brand:'COCCODRILLO',title:'Eső, szél, hó? Mindenre kész!',disc:'−20% téli kabátokra',start:'2026-11-17',end:'2026-11-30',col:'var(--ink)',ct:'var(--lime-t)',rule:[{b:['COCCODRILLO'],w:/kabat|dzseki|overal/,pct:20}],picks:['1364034','1360916']},
+];
+const BANNERS=[
+ {img:'banner-ajandek.jpg',alt:'Ajándék jár a rendelésed mellé: 2 db-os rolós napárnyékoló 10 000 Ft-tól',href:'#/akciok',start:'2026-11-23',end:'2026-11-29'},
+ {img:'banner-coccodrillo.jpg',alt:'Coccodrillo Black Weeks: −20% teljes árú téli és átmeneti kabátokra',href:'#/marka/COCCODRILLO',start:'2026-11-17',end:'2026-11-30'},
+ {img:'banner-babysys-malplay.jpg',alt:'BabySyS és MalPlay Black Friday: −20% játékkonyhákra, −30% játékautókra',href:'#/marka/MALPLAY',start:'2026-11-23',end:'2026-11-29'},
+ {img:'banner-huanger.jpg',alt:'Huanger Black Friday: −30% minden Huanger játékra',href:'#/marka/HUANGER',start:'2026-11-23',end:'2026-11-29'},
+];
+const now=()=>window.KB_NOW?new Date(window.KB_NOW):new Date();
+const running=x=>{const t=now();return new Date(x.start+'T00:00:00')<=t&&t<=new Date(x.end+'T23:59:59');};
+const activeCampaigns=()=>CAMPAIGNS.filter(running);
+const campaignHref=c=>'#/marka/'+encodeURIComponent(c.brand);
+// kampányár: a futó kampány szabálya a teljes árra (egy helyen, így kártya, termékoldal, kosár és pénztár ugyanazt látja)
+function campaignPrice(p){
+  if(p.o||!p.p||!p.b) return;
+  const b=p.b.toUpperCase(), n=norm(p.n);
+  for(const c of activeCampaigns()) for(const r of c.rule||[]) if(r.b.includes(b)&&(!r.w||r.w.test(n))){
+    p.o=p.p; p.p=Math.round(p.p*(100-r.pct)/100); p.d=r.pct; p.camp=c.id; return;
+  }
+}
+// adathibák: vessző utáni szóköz (betűk között), nagy kezdőbetű; méretek helyes sorrendben (S, M, L, XL; számok növekvően)
+const nice=x=>{ x=String(x||'').replace(/(\p{L}),(?=\p{L})/gu,'$1, ').replace(/\s{2,}/g,' ').trim(); return x&&x[0].toUpperCase()+x.slice(1); };
+const SZ=['XXS','XS','S','M','L','XL','XXL','XXXL','2XL','3XL','4XL'];
+const sizeKey=x=>{ const u=String(x).toUpperCase().trim(), i=SZ.indexOf(u.replace(/[\s/-].*$/,'')); if(i>=0) return i; const m=u.match(/\d+([.,]\d+)?/); return m?100+parseFloat(m[0].replace(',','.')):9999; };
+const sizeSort=a=>[...a].sort((x,y)=>sizeKey(x)-sizeKey(y)||String(x).localeCompare(String(y),'hu'));
+KB.tops.forEach(t=>{ t.name=nice(t.name); t.subs.forEach(x=>x.name=nice(x.name)); });
 const SUBS = KB.tops.flatMap(t=>t.subs.map(s=>s.id));
 function reg(p){
   if(BYID[p.i]) return BYID[p.i];
   p.t=[...new Set((p.c||[]).map(c=>SUB2TOP[c]).filter(Boolean))];
+  p.n=nice(p.n); if(Array.isArray(p.s)) p.s=sizeSort(p.s);
+  campaignPrice(p);
   p.d=p.o&&p.p? Math.round((1-p.p/p.o)*100):0;
   p._s=norm(p.b+' '+p.n);
   return BYID[p.i]=p;
@@ -103,16 +142,16 @@ function reg(p){
 // keresőindex: [id, név, márka, ár, régi ár, újdonság, méretek, alkategóriák, sorrend]
 function facetRow(r,bl,sl,withName){
   const o={i:r[0]}; let j=1;
-  if(withName) o.n=r[j++]; else o.k=r[j++];
+  if(withName) o.n=nice(r[j++]); else o.k=r[j++];
   o.b=bl[r[j++]]; o.p=r[j++];
   const old=r[j++]; if(old) o.o=old;
   o.w=r[j++]||0;
-  o.s=r[j++].map(x=>sl[x]);
+  o.s=sizeSort(r[j++].map(x=>sl[x]));
   o.c=r[j++].map(x=>SUBS[x]);
   if(withName){ o.k=r[j++]; o._s=norm(o.b+' '+o.n); }
   o.t=[...new Set(o.c.map(c=>SUB2TOP[c]).filter(Boolean))];
   o.d=o.o&&o.p? Math.round((1-o.p/o.o)*100):0;
-  if(NAMES&&o.n==null&&NAMES[o.i]!=null) o.n=NAMES[o.i];
+  if(NAMES&&o.n==null&&NAMES[o.i]!=null) o.n=nice(NAMES[o.i]);
   return o;
 }
 ['popular','deals','news'].forEach(k=>KB[k]=(KB[k]||[]).map(reg));
@@ -181,7 +220,7 @@ function card(p){
   const isNew=p.w, sale=p.o&&p.o>p.p;
   return `<article class="prod">
     <div class="pv" style="color:${TOP[p.t[0]]?.meta.deep||'var(--muted)'}">
-      ${p.m?`<img src="${esc(img(p))}" alt="${esc(p.n)}" loading="lazy" onerror="this.remove()">`:''}
+      ${p.m?`<img src="${esc(img(p))}" alt="${esc(p.n)}" loading="lazy" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">`:''}
       <div class="tags">${isNew?'<span class="tag new">Újdonság</span>':''}${sale?`<span class="tag sale">−${p.d}%</span>`:''}</div>
       <button class="fav ${favs.has(p.i)?'on':''}" data-fav="${p.i}" aria-label="Kedvencekhez" onclick="event.stopPropagation();toggleFav('${p.i}')">${icon('i-heart')}</button>
       <div class="quick"><button class="btn btn-primary" onclick="event.stopPropagation();addCart('${p.i}')">${icon('i-bag','sm')}${p.s&&p.s.length?'Méretválasztás':'Kosárba'}</button></div>
@@ -323,16 +362,6 @@ function buildSearch(){
 
 /* ---------- static content ---------- */
 const IMG='https://kangaboo.hu/image/';
-// [márka, cím, leírás, utolsó nap, négyzetes kép, széles főoldali banner (ha volt)]
-const PROMOS=[
- ['CYBEX','Stílus és biztonság felsőfokon: CYBEX Gold','Ergonomikus CYBEX Gold babakocsik és autósülések akciós áron.','2026-11-30','xAKC260331-350x350.jpg.pagespeed.ic.DiaOamJYJq.jpg'],
- ['LOSAN','Színesebb hétköznapok a hűvös időben','Minden Losan termék 10% kedvezménnyel, a kényelmes szettektől a bélelt télikabátokig.','2026-11-18','xAKC260327-350x350.jpg.pagespeed.ic.qmjGd4NbPI.jpg','2-20261112'],
- ['MALPLAY','Határtalan alkotás maszatolás nélkül','Mágnes- és rajztáblák 30% kedvezménnyel (MALPLAY, BABYSYS).','2026-11-18','xAKC260328-350x350.jpg.pagespeed.ic.NtBhv6krwj.jpg','4-20261112'],
- ['HAPPY HORSE','Ölelnivaló puhaság az édes álmokért','Puha alvókendők és szundikendők a nyugodt éjszakákért.','2026-11-18','xAKC260329-350x350.jpg.pagespeed.ic.5zswWMMxVI.jpg'],
- ['KIKKA BOO','Biztonságos első lépések és vidám felfedezések','Minden Kikka Boo bébikomp és járássegítő 15% kedvezménnyel.','2026-11-18','xAKC260330-350x350.jpg.pagespeed.ic.L-0-Y-Nq3j.jpg','3-20261112'],
- ['NAME IT','JOY napok: 20% kedvezmény','Minden teljes árú Name it ruházati termékre és GEOX gyerekcipőre a JOY kupon ellenében.','2026-11-15','','1-20261112'],
- ['NATTOU','Ölelnivaló Teddy barátok','Teddy kollekció: plüss hold, szundikendő és orrszarvú hintaszék.','2026-11-15','xAKC260326-350x350.jpg.pagespeed.ic.h1HQ_c4m23.jpg'],
-];
 // [név, alapterület, cím, telefon, H–Szo nyitva, V nyitva, fotó, térképkép, galéria (kangaboo.hu információs oldal)]
 const STORES=[
  ['Dunakeszi City Market','2 500 m²','2120 Dunakeszi, Nádas u. 8. (az Auchan mellett)','+36 30 565 2683',[10,20],[10,18],'xDunakeszi_ss.jpg.pagespeed.ic.X_NXubUuUI.jpg','dunakeszi',22],
@@ -344,15 +373,12 @@ const STORES=[
 ];
 // Babakelengye: a régi kangaboo.hu/babakelengye lista. Tétel|cél, ahol cél „c<főkat>/<alkat>” kategória vagy „q<szó>” keresés.
 const KELENGYE=[
- ['A várandós kismamának',['Kismama alsó|c490000/494900','Kismama melltartó|c490000/494900','Nadrágösszehúzó, bővítő betét|qbővítő','Mellápoló krém, vagy olaj|c540000/545100','Stria elleni krém|c490000/495600','Biztonsági övterelő autóba|c490000/495500']],
- ['A kórházi csomag – kismamának',['Eldobható alsó|qeldobható','Hasleszorító bugyi, vagy hasleszorító pánt|qhasleszorító','3 db szoptatós melltartó|qszoptatós melltartó','3 db szoptatós hálóing|c490000/495200','Köntös|qköntös','Gyermekágyas betét / egészségügyi betét|qbetét','Gátmasszázs olaj|qgát','Bimbókiemelő|qbimbókiemelő','Bimbóvédő krém|c540000/545100','Melltartó betét|qmelltartóbetét','Mellszívó|c540000/544900','Sterilizáló zacskó, sterilizáló tabletta, vagy folyadék|c540000/545400','Kézfertőtlenítő|qfertőtlenítő','Tisztálkodó szerek','2 db törölköző|qtörölköző','Wc-ülőke papír','Papucs, és egy a tusoláshoz','Meleg zokni','Evőeszközök, pohár, szalvéta','Iratok, leletek','Kényelmes ruha a hazautazáshoz|c490000/495000','Pénz, telefon és töltő, könyv, újság','Innivaló, ennivaló']],
- ['A kórházi csomag – újszülöttnek',['3-4 napi kombidressz|c500000/505000','3-4 napi rugdalózó|c500000/504900','Újszülött kesztyű|c500000/505700','Sapka|c500000/505700','Babazoknik|c500000/506500','Babatakaró|qtakaró','Autós babahordozó|c670000/674900','Popsikrém|c520000/525300','Eldobható pelenka|qpelenka','Pelenkázó alátét|c520000/524900','Néhány textil pelenka|qtextilpelenka','Nedves törlőkendő|qtörlőkendő','Kocsikabát|qkocsikabát','Overál, télen bundazsák|c500000/505500']],
- ['Babaruhák',['6-8 db rugdalózó|c500000/504900','2-3 db lábfejes babanadrág|c500000/505100','6-8 db kombidressz|c500000/505000','3-4 darab napozó (nyáron)|qnapozó','3 darab hálózsák -télen|qhálózsák','3 darab hálóka - nyáron|qhálóka','3 darab vékony sapka (télen vastag is)|c500000/505700','3-4 pár zokni|c500000/506500','2-3 db harisnya - évszaktól függően|c500000/506500','3 pár újszülött kesztyű|c500000/505700','Kocsicipő|c510000/514900','Kesztyű (télen)|c500000/505700','3 db kocsikabát|qkocsikabát','Overál, télen bundazsák|c500000/505500','Mosószer, öblítő a babának|qmosószer','Szekrény a babaruhák tárolásához|c550000/555300']],
- ['Szoptatás, etetés',['Textilpelenka|qtextilpelenka','3-4 db szoptatós melltartó|qszoptatós melltartó','3-4 db szoptatós hálóing, vagy pizsama|c490000/495200','Szoptatós párna|qszoptatós párna','Babamérleg|qmérleg','Bimbókiemelő|qbimbókiemelő','Bimbóvédő krém|c540000/545100','Melltartó betét|qmelltartóbetét','Mellszívó|c540000/544900','Sterilizáló tabletta vagy folyadék|c540000/545400','5 db cumisüveg|c540000/545200','Cumisüveg melegítő|qmelegítő','Tápszertároló, tápszeradagoló|qtápszeradagoló','6-8 db előke|qelőke','Cumisüvegmosó kefe|qkefe','Sterilizáló készülék|c540000/545400']],
- ['Alvás, altatás',['3 db hálózsák /hálóka|qhálózsák','Kiságy|c550000/555000','Matrac a kiságyba|c550000/555200','Rácsvédő vagy rácsvédő párna|qrácsvédő','Ágyneműgarnitúra|c550000/556800','3 db lepedő|qlepedő','3 db matracvédő|qmatracvédő','3 db babatakaró|qtakaró','Cumi|qcumi','Bébiőr|c570000/574900','Légzésfigyelő|c570000/574900']],
- ['Fürdetés, pelenkázás, ápolás',['Pelenkázó komód|c550000/555300','Pelenkázó lap: merev vagy puha|c520000/524900','Pelenkázó alátét - eldobható vagy mosható|c520000/524900','Fültisztító pálca|qfültisztító','2 db fürdőlepedő|qfürdőlepedő','Fésű, hajkefe|qfésű','Körömcsipesz vagy körömvágó olló|qköröm','Lázmérő|qlázmérő','Mosdókesztyű, mosdószivacs|qmosdókesztyű','Orrszívó|qorrszívó','Vízhőmérő|qhőmérő','Babakád, kádállvány|c520000/525100','Fürdetőszer|c520000/525300','Popsikrém|c520000/525300','Babaolaj, testápoló|c520000/525300','Eldobható pelenka|qpelenka','Pelenkatartó vödör és utántöltő zacskó|qpelenkatároló','8-10 db textilpelenka|qtextilpelenka','Nedves törlőkendő|qtörlőkendő','Vatta, gézlap','Alkohol a köldök ápolásához']],
- ['Séta, utazás',['Multifunkciós babakocsi|c560000/564900','Babahordozó|c670000/675200','Pelenkázó táska|qpelenkázótáska','Utazóágy|qutazóágy']],
- ['Egyéb hasznos eszközök babának és mamának',['Babakocsihoz esővédő, szúnyogháló|qesővédő','Babakocsihoz bundazsák, vagy lábzsák|qlábzsák','Babakocsira napernyő, napellenző|qnapernyő','Babakocsira mózeskosár|c560000/565100','Pólya, angolpólya, kókuszpólya|qpólya','Szúnyogháló kiságyra|qszúnyogháló','Éjjeli fény|qéjjeli fény','Légtisztító|qlégtisztító','Párásító|qpárásító','Szakkönyv kismamáknak|c660000/666700','Baby on board matrica autóra|qbaby on board','Babanapló','Szívhangfigyelő|qszívhang','Kismama harisnya','Kismama hastartó pánt, bandázs|qhastartó','Gátregeneráló permet|qgát','Cumitartó tok, cumilánc|qcumitartó','Játszó vagy altatócumi|qcumi','Tápszeradagoló|qtápszeradagoló','Tejtároló edények, tejtároló fagyasztózacskók|qtejtároló','Tejgyűjtő kagyló|qtejgyűjtő','Bimbóvédő|qbimbóvédő','Mellnyugtató párna','Tejserkentő italok, kapszulák, teák|qtejserkentő','Kismama pihenőpárna|qpihenőpárna','Melltisztító törlőkendő','Hasfájásra: hascsikarás elleni készítmény vagy szélcső','Elfordulásgátló párna']]
+ ["Ruházat", ["Kismama alsó|c490000/494900", "Kismama melltartó|c490000/494900", "Biztonsági övterelő autóba|c490000/495500", "Köntös|qköntös", "Papucs, és egy a tusoláshoz", "Meleg zokni", "Kényelmes ruha a hazautazáshoz|c490000/495000", "3-4 napi kombidressz|c500000/505000", "3-4 napi rugdalózó|c500000/504900", "Újszülött kesztyű|c500000/505700", "Sapka|c500000/505700", "Babazoknik|c500000/506500", "Kocsikabát|qkocsikabát", "Overál, télen bundazsák|c500000/505500", "6-8 db rugdalózó|c500000/504900", "2-3 db lábfejes babanadrág|c500000/505100", "6-8 db kombidressz|c500000/505000", "3-4 darab napozó (nyáron)|qnapozó", "3 darab vékony sapka (télen vastag is)|c500000/505700", "3-4 pár zokni|c500000/506500", "2-3 db harisnya - évszaktól függően|c500000/506500", "3 pár újszülött kesztyű|c500000/505700", "Kocsicipő|c510000/514900", "Kesztyű (télen)|c500000/505700", "3 db kocsikabát|qkocsikabát", "Szekrény a babaruhák tárolásához|c550000/555300", "Fürdetőszer|c520000/525300", "Kismama harisnya"]],
+ ["Alvás", ["Babatakaró|qtakaró", "3 darab hálózsák -télen|qhálózsák", "3 darab hálóka - nyáron|qhálóka", "3 db hálózsák /hálóka|qhálózsák", "Kiságy|c550000/555000", "Matrac a kiságyba|c550000/555200", "Rácsvédő vagy rácsvédő párna|qrácsvédő", "Ágyneműgarnitúra|c550000/556800", "3 db lepedő|qlepedő", "3 db matracvédő|qmatracvédő", "3 db babatakaró|qtakaró", "Cumi|qcumi", "2 db fürdőlepedő|qfürdőlepedő", "Pólya, angolpólya, kókuszpólya|qpólya", "Szúnyogháló kiságyra|qszúnyogháló", "Éjjeli fény|qéjjeli fény", "Légtisztító|qlégtisztító", "Párásító|qpárásító", "Cumitartó tok, cumilánc|qcumitartó", "Játszó vagy altatócumi|qcumi", "Kismama pihenőpárna|qpihenőpárna", "Elfordulásgátló párna"]],
+ ["Fürdetés, pelenkázás, ápolás", ["Nadrágösszehúzó, bővítő betét|qbővítő", "Mellápoló krém, vagy olaj|c540000/545100", "Stria elleni krém|c490000/495600", "Eldobható alsó|qeldobható", "Hasleszorító bugyi, vagy hasleszorító pánt|qhasleszorító", "Gyermekágyas betét / egészségügyi betét|qbetét", "Gátmasszázs olaj|qgát", "Kézfertőtlenítő|qfertőtlenítő", "Tisztálkodó szerek", "2 db törölköző|qtörölköző", "Wc-ülőke papír", "Popsikrém|c520000/525300", "Eldobható pelenka|qpelenka", "Pelenkázó alátét|c520000/524900", "Néhány textil pelenka|qtextilpelenka", "Nedves törlőkendő|qtörlőkendő", "Mosószer, öblítő a babának|qmosószer", "Textilpelenka|qtextilpelenka", "Pelenkázó komód|c550000/555300", "Pelenkázó lap: merev vagy puha|c520000/524900", "Pelenkázó alátét - eldobható vagy mosható|c520000/524900", "Fültisztító pálca|qfültisztító", "Fésű, hajkefe|qfésű", "Körömcsipesz vagy körömvágó olló|qköröm", "Lázmérő|qlázmérő", "Mosdókesztyű, mosdószivacs|qmosdókesztyű", "Orrszívó|qorrszívó", "Vízhőmérő|qhőmérő", "Babakád, kádállvány|c520000/525100", "Babaolaj, testápoló|c520000/525300", "Pelenkatartó vödör és utántöltő zacskó|qpelenkatároló", "8-10 db textilpelenka|qtextilpelenka", "Vatta, gézlap", "Alkohol a köldök ápolásához", "Kismama hastartó pánt, bandázs|qhastartó", "Gátregeneráló permet|qgát"]],
+ ["Etetés, szoptatás", ["3 db szoptatós melltartó|qszoptatós melltartó", "3 db szoptatós hálóing|c490000/495200", "Bimbókiemelő|qbimbókiemelő", "Bimbóvédő krém|c540000/545100", "Melltartó betét|qmelltartóbetét", "Mellszívó|c540000/544900", "Sterilizáló zacskó, sterilizáló tabletta, vagy folyadék|c540000/545400", "Evőeszközök, pohár, szalvéta", "Innivaló, ennivaló", "3-4 db szoptatós melltartó|qszoptatós melltartó", "3-4 db szoptatós hálóing, vagy pizsama|c490000/495200", "Szoptatós párna|qszoptatós párna", "Babamérleg|qmérleg", "Sterilizáló tabletta vagy folyadék|c540000/545400", "5 db cumisüveg|c540000/545200", "Cumisüveg melegítő|qmelegítő", "Tápszertároló, tápszeradagoló|qtápszeradagoló", "6-8 db előke|qelőke", "Cumisüvegmosó kefe|qkefe", "Sterilizáló készülék|c540000/545400", "Tápszeradagoló|qtápszeradagoló", "Tejtároló edények, tejtároló fagyasztózacskók|qtejtároló", "Tejgyűjtő kagyló|qtejgyűjtő", "Bimbóvédő|qbimbóvédő", "Mellnyugtató párna", "Tejserkentő italok, kapszulák, teák|qtejserkentő", "Melltisztító törlőkendő", "Hasfájásra: hascsikarás elleni készítmény vagy szélcső"]],
+ ["Séta, utazás", ["Autós babahordozó|c670000/674900", "Multifunkciós babakocsi|c560000/564900", "Babahordozó|c670000/675200", "Pelenkázó táska|qpelenkázótáska", "Utazóágy|qutazóágy", "Babakocsihoz esővédő, szúnyogháló|qesővédő", "Babakocsihoz bundazsák, vagy lábzsák|qlábzsák", "Babakocsira napernyő, napellenző|qnapernyő", "Babakocsira mózeskosár|c560000/565100"]],
+ ["Biztonság", ["Bébiőr|c570000/574900", "Légzésfigyelő|c570000/574900", "Szakkönyv kismamáknak|c660000/666700", "Baby on board matrica autóra|qbaby on board", "Babanapló", "Szívhangfigyelő|qszívhang"]]
 ];
 const kelHref=t=>!t?null:t[0]==='c'?'#/kategoria/'+t.slice(1):'#/kereses?q='+encodeURIComponent(t.slice(1));
 const BLOG=[
@@ -360,7 +386,7 @@ const BLOG=[
  ['https://b.kangaboo.hu/babaruha-mosasa-gyik-10-pontban','https://kangaboo.hu/blog/wp-content/uploads/2024/04/babaruha-szaritasa-szabadban.jpg','Babaruha','Babaruha mosása: GYIK 10 pontban','Hány fokon, milyen szerrel, és kell-e mosni az új ruhát az első viselés előtt?'],
  ['https://b.kangaboo.hu/biztonsag-otthon-es-tavol-3-temaban','https://kangaboo.hu/blog/wp-content/uploads/2024/03/gyermekbiztos-konnektorvedo-kangaboo.jpg','Biztonság','Biztonság otthon és távol, 3 témában','Konnektorvédőtől az autósülésig: így lesz biztonságos a környezet a gyerek körül.'],
 ];
-const LOGO=IMG+'cache/data/xkangaboo_logo-264x81.png.pagespeed.ic.E0vdkCZP6I.png';
+const LOGO='assets/img/fooldal/logo.png';
 const MAILTO='info@kangaboo.hu';
 // a kangaboo.hu/markak oldalon logóval kiemelt márkák (név nagybetűvel → fájl az assets/img/markak/ mappában, adatbeli azonosító)
 const BRAND_LOGOS={'COCCODRILLO':'coccodrillo.jpg','NAME IT':'nameit.jpg','D.D.STEP':'ddstep.jpg','LIONELO':'lionelo.jpg','KIKKA BOO':'kikkaboo.jpg','AVENT':'avent.png','CYBEX':'cybex.jpg','FISHER PRICE':'fisherprice.jpg'};
@@ -398,8 +424,6 @@ window.submitMailForm=(form,subject)=>{
 };
 // naptári napok a kampány utolsó napjáig (0 = ma az utolsó nap, negatív = lejárt)
 const daysLeft=d=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(d+'T00:00:00')-t)/864e5);};
-const activePromos=()=>PROMOS.filter(p=>daysLeft(p[3])>=0);
-const leftLabel=d=>{const n=daysLeft(d);return n===0?'Ma jár le':n===1?'Holnap jár le':`Még ${n} napig`;};
 const MONTHS=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
 const huDate=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${y}. ${MONTHS[m-1]} ${d}`;};
 function storesHTML(withMap){
@@ -447,57 +471,130 @@ function adviceHTML(){
 const railNav = id => `<div class="rail-nav"><button aria-label="Előző" onclick="document.getElementById('${id}').scrollBy({left:-document.getElementById('${id}').clientWidth,behavior:'smooth'})">${icon('i-arrow','sm flip')}</button><button aria-label="Következő" onclick="document.getElementById('${id}').scrollBy({left:document.getElementById('${id}').clientWidth,behavior:'smooth'})">${icon('i-arrow','sm')}</button></div>`;
 
 /* ---------- pages ---------- */
+const ARR_L='&#8249;', ARR_R='&#8250;';
+const TINTS=['var(--orange-t)','var(--pink-t)','var(--sun-t)','var(--lime-t)','var(--blue-t)'];
+// akciós kártya (főoldali sáv és „Ehhez ajánljuk”): képmező logószín-tónusban, kedvezmény, kedvenc, kosárba
+function saleCard(p,i){
+  return `<article class="ak">
+    <a class="ak-img" href="#/termek/${p.i}" style="background:${TINTS[i%5]}"><img src="${esc(img(p))}" alt="${esc(p.n)}" loading="lazy" onerror="imgFail(this)"><span class="ak-off">−${p.d}%</span></a>
+    <button class="ak-fav ${favs.has(p.i)?'on':''}" data-fav="${p.i}" aria-label="Kedvencekhez" onclick="toggleFav('${p.i}')">${icon('i-heart')}</button>
+    <div class="ak-txt"><span class="ak-brand">${esc(p.b)}</span><a class="ak-name" href="#/termek/${p.i}">${esc(p.n)}</a>
+      <div class="ak-price"><b>${ft(p.p)}</b><s>${ft(p.o)}</s></div><span class="ak-save">${ft(p.o-p.p)}-tal kedvezőbb</span></div>
+    <button class="btn ak-add" onclick="akAdd(this,'${p.i}')">Kosárba</button>
+  </article>`;
+}
+window.akAdd=(b,id)=>{ const p=BYID[id]; if(p&&p.s&&p.s.length){ go('#/termek/'+id); toast('Válassz méretet a termékoldalon'); return; }
+  addCart(id); b.classList.add('ok'); b.textContent='✓ A kosárban'; setTimeout(()=>{ b.classList.remove('ok'); b.textContent='Kosárba'; },1800); };
+// lapozható sáv: nyilak a végén letiltva, haladásjelző
+function stripNav(row,prev,next,bar){
+  const step=()=>(row.querySelector('.ak')?.offsetWidth||200)+22;
+  prev.onclick=()=>row.scrollBy({left:-step()*2,behavior:'smooth'}); next.onclick=()=>row.scrollBy({left:step()*2,behavior:'smooth'});
+  const upd=()=>{ const m=row.scrollWidth-row.clientWidth, w=row.clientWidth/row.scrollWidth*100; bar.style.width=w+'%'; bar.style.left=(m?row.scrollLeft/m*(100-w):0)+'%'; prev.disabled=row.scrollLeft<4; next.disabled=row.scrollLeft>m-4; };
+  row.addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); upd();
+}
+const pad2=n=>String(n).padStart(2,'0');
+function countdown(end){ let s=Math.max(0,(new Date(end+'T23:59:59')-now())/1000|0); const d=s/86400|0; s%=86400; const h=s/3600|0; s%=3600; const m=s/60|0; s%=60;
+  return [[d,'nap'],[h,'óra'],[m,'perc'],[s,'mp']].map(([v,l])=>`<div><b>${pad2(v)}</b><small>${l}</small></div>`).join(''); }
+// a hét: hétfőtől vasárnapig, a hónap hányadik hete
+function weekLabel(){ const t=now(), mo=new Date(t); mo.setDate(t.getDate()-((t.getDay()+6)%7)); const su=new Date(mo); su.setDate(mo.getDate()+6);
+  const M=x=>MONTHS[x.getMonth()][0].toUpperCase()+MONTHS[x.getMonth()].slice(1);
+  return `${Math.ceil(mo.getDate()/7)}. hét · ${M(mo)} ${mo.getDate()}–${su.getMonth()===mo.getMonth()?'':M(su)+' '}${su.getDate()}.`; }
+function storeOpen(st){ const t=now(), h=t.getDay()===0?st[5]:st[4], x=t.getHours()+t.getMinutes()/60;
+  return x>=h[0]&&x<h[1]?`Most nyitva, ${h[1]}:00-ig`:x<h[0]?`Ma ${h[0]}:00-tól nyit`:'Ma már zárva'; }
+const nlBand=()=>`<div class="rainbow-bar" aria-hidden="true"></div><section class="news-band"><div class="wrap">
+  <div><h2>Elsőként tudd meg a heti akciókat</h2><p>Hírlevél hetente egyszer, bármikor leiratkozhatsz.</p></div>
+  <form novalidate onsubmit="return nlQuick(this)"><label class="sr-only" for="nlq">E-mail címed</label><input id="nlq" type="email" required placeholder="E-mail címed" autocomplete="email"><button class="btn btn-primary">Feliratkozom</button></form>
+</div></section>`;
+window.nlQuick=f=>{ const e=f.querySelector('input'); if(!e.checkValidity()){ e.setAttribute('aria-invalid','true'); e.focus(); toast('Adj meg egy érvényes e-mail címet'); return false; }
+  f.outerHTML=`<p class="nl-ok" role="status">Köszönjük! Elküldtük a megerősítő levelet a(z) ${esc(e.value)} címre.</p>`; return false; };
+
 function pageHome(){
-  const popular=KB.popular, news=KB.news, deals=KB.deals, topBrands=KB.topBrands;
-  const promoImg=f=>IMG+'cache/data/IAKCIO/'+f;
-  const active=activePromos();
-  const banners=active.filter(p=>p[5]);
-  const squares=active.filter(p=>p[4]&&!p[5]);
-  // a hős négy képe: érvényes kampányok, ha kevés, a legnagyobb kedvezményű termékek
-  const heroTiles=[...active.filter(p=>p[4]).map(p=>({href:'#/marka/'+encodeURIComponent(p[0]),src:promoImg(p[4]),alt:p[0]+' akció: '+p[1],until:p[3]})),
-    ...deals.map(p=>({href:'#/termek/'+p.i,src:img(p),alt:p.n}))].slice(0,4);
-  // a két legnagyobb kategória dupla kocka, a következő kettő széles
-  const order=[...KB.tops].sort((a,b)=>topCount(b.id)-topCount(a.id)).map(t=>t.id);
-  const tabs=[['pop','Népszerű most',popular],['deal','Akciós',deals],['new','Újdonságok',news]].filter(x=>x[2].length);
+  const act=activeCampaigns(), banners=BANNERS.filter(running);
+  const picks=act.flatMap(c=>c.picks||[]);
   app.innerHTML=`
-  <section class="hero"><div class="wrap hero-grid">
-    <div data-enter>
-      <h1>Baba- és gyerekáruház, webshop és 6 áruház</h1>
-      <div>
-        <p class="lead">${KB.total.toLocaleString('hu-HU')} termék ${KB.brandCount} márkától: babaruha, kismama termékek, babakocsik, autósülések és játékok. 30 000 Ft felett ingyen szállítunk, a rendelést bármelyik áruházunkban ingyen átveheted.</p>
-      </div>
-    </div>
-    <div class="hero-deals">${heroTiles.map(x=>`<a href="${x.href}"><img src="${esc(x.src)}" alt="${esc(x.alt)}" onerror="imgFail(this)">${x.until?`<span class="until">${leftLabel(x.until)}</span>`:''}</a>`).join('')}</div>
-  </div></section>
-  <section id="kategoriak"><div class="wrap">
-    <div class="sec-head"><h2>Válogass kategóriák szerint</h2><a href="#/kategoriak" class="link-arrow">Összes alkategória ${icon('i-arrow','sm')}</a></div>
-    <div class="blocks">${order.map((id,i)=>{const t=TOP[id];return `<a href="#/kategoria/${t.id}" class="block ${i<2?'big':i<4?'wide':''}" style="--bgc:${t.meta.bg};--fg:${t.meta.fg}"><h3>${esc(t.name)}</h3><span class="n">${topCount(t.id).toLocaleString('hu-HU')} termék</span>${t.meta.i?icon(t.meta.i,'bi'):''}</a>`}).join('')}</div>
-  </div></section>
-  ${active.length?`<section class="band" style="background:var(--pink-t)"><div class="wrap">
-    <div class="sec-head"><div><h2>Aktuális akciók</h2><p>Kampányaink a lejárati napjukig, a készlet erejéig.</p></div><a href="#/akciok" class="btn btn-primary">Mind a ${KB.saleCount.toLocaleString('hu-HU')} akciós termék</a></div>
-    ${banners.length?`<div class="banners">${banners.map(p=>`<a href="#/marka/${encodeURIComponent(p[0])}"><img src="${IMG}cache/data/IBANNER/${p[5]}-1905x400.jpg" alt="${esc(p[0])}: ${esc(p[2])}" loading="lazy" onerror="this.parentNode.remove()"></a>`).join('')}</div>`:''}
-    ${squares.length?`<div class="promos">${squares.map(p=>`<a href="#/marka/${encodeURIComponent(p[0])}" class="promo"><div class="pimg"><img src="${promoImg(p[4])}" alt="${esc(p[0])} akció" loading="lazy" onerror="imgFail(this)"></div><div><span class="brand">${esc(p[0])}</span><h3>${esc(p[1])}</h3><p>${esc(p[2])}</p><div class="valid">Érvényes ${p[3].replaceAll('-','.')}.-ig <span class="countdown">${leftLabel(p[3])}</span></div></div></a>`).join('')}</div>`:''}
+  ${banners.length?`<section class="bnr" id="bnr" aria-roledescription="carousel" aria-label="Kiemelt ajánlatok">
+    <div class="bn-track" id="bntrack">${banners.map((b,i)=>`<a class="bn-slide" href="${b.href}" role="group" aria-roledescription="dia" aria-label="${i+1} / ${banners.length}: ${esc(b.alt)}"><img src="${FI}${b.img}" alt="${esc(b.alt)}" width="1905" height="400" ${i?'loading="lazy"':''}></a>`).join('')}</div>
+    <button class="bn-arr prev" aria-label="Előző ajánlat">${ARR_L}</button><button class="bn-arr next" aria-label="Következő ajánlat">${ARR_R}</button>
+    <div class="bn-dots">${banners.map((_,i)=>`<button aria-label="${i+1}. ajánlat"></button>`).join('')}</div>
+  </section>`:''}
+  ${act.length?`<section class="sec deals-sec"><div class="wrap">
+    <div class="sec-h"><div><span class="eyebrow">${weekLabel()}</span><h2>A hét akciói</h2></div><a class="more" href="#/akciok">Összes akció (${act.length})</a></div>
+    <div class="show-wrap" id="showwrap">
+      <a class="show" id="show" href="#/akciok"><div class="img"><img id="s-img" src="" alt=""></div>
+        <div class="txt"><span class="brand" id="s-brand"></span><h3 id="s-h"></h3><span class="disc" id="s-d"></span><span class="count-l">Az akció vége:</span><div class="count" id="s-count" aria-live="off"></div><span><span class="btn btn-primary">Megnézem az akciót</span></span></div></a>
+      <div class="thumbs" role="tablist" aria-label="A hét akciói">${act.map((c,i)=>`<button class="thumb" role="tab" style="--c:${c.col}" data-i="${i}" aria-selected="${!i}" aria-current="${!i}"><img src="${FI}kamp-${c.id}.jpg" alt="" loading="lazy"><span>${esc(c.name)}</span><i class="bar"></i></button>`).join('')}</div>
+    </div></div></section>`:''}
+  ${picks.length?`<section class="sec ak-sec" id="akSec"><div class="wrap">
+    <div class="sec-h"><div><span class="eyebrow">A hét akcióiból válogattunk</span><h2>Most kedvezőbb áron</h2></div>
+      <div class="ak-nav"><a class="more" href="#/akciok">Minden akciós termék</a><button class="ak-arr" id="pcprev" aria-label="Előző termékek">${ARR_L}</button><button class="ak-arr" id="pcnext" aria-label="Következő termékek">${ARR_R}</button></div></div>
+    <div class="ak-row" id="pcrow"></div><div class="ak-bar"><i id="pcbar"></i></div>
   </div></section>`:''}
-  ${tabs.length?`<section><div class="wrap">
-    <div class="sec-head"><h2>Termékek, amiket most keresnek</h2><div class="tabs" role="tablist" aria-label="Terméklisták">${tabs.map((x,i)=>`<button role="tab" id="tab-${x[0]}" aria-controls="panel-${x[0]}" aria-selected="${!i}" tabindex="${i?-1:0}">${x[1]}</button>`).join('')}</div></div>
-    ${tabs.map((x,i)=>`<div role="tabpanel" id="panel-${x[0]}" aria-labelledby="tab-${x[0]}" ${i?'hidden':''}><div class="products">${x[2].slice(0,8).map(card).join('')}</div>
-      <div class="tab-foot"><a class="btn btn-line" href="${x[0]==='deal'?'#/akciok':x[0]==='new'?'#/ujdonsagok':'#/kategoriak'}">${x[0]==='deal'?'Összes akciós termék':x[0]==='new'?'Összes újdonság':'Böngészés kategóriák szerint'}</a></div></div>`).join('')}
-  </div></section>`:''}
-  <section class="band" style="background:var(--blue-t)"><div class="wrap">
-    <div class="sec-head"><div><h2>Gyere el, próbáld ki személyesen</h2><p>Hat áruház, összesen 6 850 m² eladótér. Az online rendelést mindegyikben ingyen átveheted.</p></div><a href="#/uzleteink" class="link-arrow">Térképek és nyitvatartás ${icon('i-arrow','sm')}</a></div>
-    ${storesHTML(false)}
+  <section class="sec"><div class="wrap">
+    <div class="sec-h"><h2>Kiemelt márkák</h2><a class="more" href="#/markak">Összes márka</a></div>
+    <div class="brand-logos">${Object.entries(BRAND_LOGOS).map(([n,f])=>`<a href="#/marka/${encodeURIComponent(n)}"><img src="assets/img/markak/${f}" alt="${esc(n==='AVENT'?'Philips Avent':n)}" loading="lazy"></a>`).join('')}</div>
   </div></section>
-  <section>${trioHTML()}</section>
-  <section class="band" style="background:var(--lime-t)"><div class="wrap">${adviceHTML()}</div></section>
-  <section><div class="wrap">
-    <div class="sec-head"><h2>Tanácsok szülőknek a Kangaboo blogon</h2><a href="https://kangaboo.hu/blog" target="_blank" rel="noopener" class="link-arrow">Minden cikk ${icon('i-ext','xs')}</a></div>
-    <div class="posts">${BLOG.map(b=>`<a href="${b[0]}" target="_blank" rel="noopener" class="post"><div class="bimg"><img src="${b[1]}" alt="" loading="lazy" onerror="imgFail(this)"></div><span class="meta">${b[2]}</span><h3>${b[3]}</h3><p>${b[4]}</p></a>`).join('')}</div>
+  <section class="sec kel-sec"><div class="wrap">
+    <div class="sec-h"><div><span class="eyebrow">Babavárás</span><h2>Készülsz a baba érkezésére?</h2></div></div>
+    <div class="noshow"><img src="${FI}babaszoba.jpg" alt="Berendezett babaszoba" loading="lazy">
+      <div class="txt"><h3>Babakelengye-lista, lépésről lépésre</h3><p>Ruházat, alvás, fürdetés, etetés, utazás és biztonság: egy helyen látod, mire lesz szükség a születés utáni hetekben. Minden tétel a megfelelő termékekhez visz.</p>
+        <div class="cta"><a class="btn btn-primary" href="#/babakelengye">Megnézem a listát</a><a class="btn btn-ghost" href="#tanacs" onclick="event.preventDefault();document.getElementById('tanacs').scrollIntoView({behavior:'smooth'})">Ingyenes tanácsadás</a></div></div></div>
   </div></section>
-  <div class="brands"><div class="wrap"><span class="lbl">Kedvelt márkáink</span><div class="list">${topBrands.map(b=>`<a href="#/marka/${encodeURIComponent(b.name)}">${esc(b.name)}</a>`).join('')}</div><a href="#/markak" class="link-arrow">Mind a ${KB.brandCount} márka</a></div></div>`;
-  // fülek: kattintás és nyilak
-  const tl=$$('[role=tab]',app);
-  const pick=b=>{ tl.forEach(x=>{const on=x===b; x.setAttribute('aria-selected',on); x.tabIndex=on?0:-1; $('#'+x.getAttribute('aria-controls')).hidden=!on;}); };
-  tl.forEach((b,i)=>{ b.onclick=()=>pick(b); b.onkeydown=e=>{ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); const n=tl[(i+(e.key==='ArrowRight'?1:-1)+tl.length)%tl.length]; pick(n); n.focus(); } }; });
+  <section class="sec duo-sec" id="tanacs"><div class="wrap duo">
+    <div class="panel loyal-p"><span class="eyebrow">Törzsvásárlói program</span><h2>Minden vásárlással gyűjtesz.</h2><p>Online és az áruházakban is. A pontokat a következő vásárlásnál levonjuk.</p>
+      <div class="nums"><div><b>2</b><span>pont / 100 Ft</span></div><div><b>1 Ft</b><span>egy pont értéke</span></div><div><b>80%</b><span>fizethető pontokkal</span></div></div>
+      <a class="btn btn-primary" href="#/torzsvasarlo">Csatlakozom</a></div>
+    <div class="panel advice-p"><span class="eyebrow">Ingyenes tanácsadás</span><h2>Babakocsi, autósülés, kelengye: segítünk választani.</h2><p>Kollégánk visszahív, és egyeztetünk egy személyes időpontot valamelyik áruházunkban.</p>
+      <form novalidate onsubmit="return submitMailForm(this,'Visszahívást kérek – ingyenes tanácsadás')">
+        <div class="row"><label class="sr-only" for="hn">Név</label><input id="hn" data-l="Név" placeholder="Név" autocomplete="name" required><label class="sr-only" for="hp">Telefonszám</label><input id="hp" data-l="Telefonszám" type="tel" placeholder="Telefonszám" autocomplete="tel" required pattern="[+0-9 ()\\-]{7,}"></div>
+        <label class="sr-only" for="hs">Áruház</label><select id="hs" data-l="Áruház" required><option value="">Melyik áruházban találkoznánk?</option>${STORES.map(x=>`<option>${esc(x[0])}</option>`).join('')}</select>
+        <label class="consent"><input type="checkbox" required><span>Elfogadom az <a href="https://kangaboo.hu/adatvedelmi-szabalyzat" target="_blank" rel="noopener">adatvédelmi tájékoztatót</a>.</span></label>
+        <button class="btn btn-primary">Visszahívást kérek</button></form></div>
+  </div></section>
+  <section class="sec"><div class="wrap">
+    <div class="sec-h"><h2>Tanácsok szülőknek</h2><a class="more" href="#/blog">Minden cikk</a></div>
+    <div class="hposts">${BLOG.slice(0,3).map((b,i)=>`<a class="hpost" href="#/blog/${b[0].split("/").pop()}"><img src="${FI}blog-${i+1}.jpg" alt="" loading="lazy"><div class="t"><small>${esc(b[2])}</small><h3>${esc(b[3])}</h3></div></a>`).join('')}</div>
+  </div></section>
+  <section class="sec stores-sec"><div class="wrap">
+    <div class="sec-h"><h2>6 áruház, ingyenes átvétel</h2><a class="more" href="#/uzleteink">Térképek, nyitvatartás</a></div>
+    <div class="storelist">${STORES.map(st=>{const [city,...r]=st[0].split(' ');const a=city==='STOP.SHOP.'?[r.join(' '),city]:[city,r.join(' ')];return `<a class="hstore" href="#/uzleteink"><b>${esc(a[0])}</b>${esc(a[1])}<span class="open">${storeOpen(st)}</span></a>`}).join('')}</div>
+  </div></section>
+  ${nlBand()}`;
+  homeBehaviour(act,picks);
+}
+function homeBehaviour(act,picks){
+  const alive=el=>el&&document.contains(el);
+  // banner: 3 mp, nyíl, pötty, húzás, ←/→; egér fölötte vagy háttérfül: áll
+  const b=$('#bnr');
+  if(b){ const tr=$('#bntrack'), n=tr.children.length, dots=[...$$('.bn-dots button',b)]; let i=0, t, hold=false;
+    const go2=k=>{ i=(k+n)%n; tr.style.transform=`translateX(${-100*i}%)`; dots.forEach((d,j)=>d.setAttribute('aria-current',j===i)); [...tr.children].forEach((s,j)=>s.setAttribute('aria-hidden',j!==i)); };
+    const loop=()=>{ clearInterval(t); t=setInterval(()=>{ if(!alive(b)) return clearInterval(t); if(!hold&&!document.hidden) go2(i+1); },3000); };
+    $('.bn-arr.prev',b).onclick=()=>{go2(i-1);loop()}; $('.bn-arr.next',b).onclick=()=>{go2(i+1);loop()};
+    dots.forEach((d,k)=>d.onclick=()=>{go2(k);loop()});
+    b.onmouseenter=()=>hold=true; b.onmouseleave=()=>hold=false;
+    let x0=null; b.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+    b.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40){go2(i+(dx<0?1:-1));loop()} x0=null; });
+    const key=e=>{ if(!alive(b)) return removeEventListener('keydown',key); if(e.target.closest('input,textarea,select,[contenteditable]')) return;
+      if(e.key==='ArrowLeft'){go2(i-1);loop()} else if(e.key==='ArrowRight'){go2(i+1);loop()} };
+    addEventListener('keydown',key); go2(0); loop(); }
+  // a hét akciói: 4 mp-enként vált, visszaszámláló, bélyegkép
+  const sw=$('#showwrap');
+  if(sw){ let cur=0, paused=false, t; const s=$('#show');
+    const show=k=>{ cur=k; const c=act[k]; s.classList.add('fade');
+      setTimeout(()=>{ s.style.setProperty('--c',c.col); s.style.setProperty('--c-t',c.ct); s.href=campaignHref(c);
+        $('#s-img').src=FI+'kamp-'+c.id+'.jpg'; $('#s-img').alt=c.name+' kampány'; $('#s-brand').textContent=c.name; $('#s-h').textContent=c.title; $('#s-d').textContent=c.disc;
+        $('#s-count').innerHTML=countdown(c.end); s.classList.remove('fade'); },document.hidden?0:250);
+      $$('.thumb',sw).forEach(x=>{ const on=+x.dataset.i===k; x.setAttribute('aria-current',on); x.setAttribute('aria-selected',on); if(on){ const bar=x.querySelector('.bar'); bar.style.animation='none'; bar.offsetWidth; bar.style.animation=''; } }); };
+    const tick=setInterval(()=>{ if(!alive(sw)) return clearInterval(tick); $('#s-count').innerHTML=countdown(act[cur].end); },1000);
+    const loop=()=>{ clearInterval(t); t=setInterval(()=>{ if(!alive(sw)) return clearInterval(t); if(!paused) show((cur+1)%act.length); },4000); };
+    sw.onmouseenter=()=>{paused=true;sw.classList.add('paused')}; sw.onmouseleave=()=>{paused=false;sw.classList.remove('paused')};
+    $('.thumbs',sw).onclick=e=>{ const x=e.target.closest('.thumb'); if(x){ show(+x.dataset.i); loop(); } };
+    show(0); loop(); }
+  // akciós termékek a futó kampányokból (valódi termékadat, kampányárral)
+  const row=$('#pcrow');
+  if(row) ensureCards(picks).then(()=>{ if(!alive(row)) return;
+    const ps=picks.map(id=>BYID[id]).filter(p=>p&&p.m&&p.o>p.p);
+    if(!ps.length){ $('#akSec').remove(); return; }
+    row.innerHTML=ps.slice(0,12).map(saleCard).join(''); stripNav(row,$('#pcprev'),$('#pcnext'),$('#pcbar')); },()=>$('#akSec')?.remove());
 }
 function trioHTML(){
   return `<div class="wrap trio">
@@ -572,6 +669,7 @@ function listing(opt){
       (!L.sale||p.d>0) && (!L.nw||p.w) &&
       (p.p==null||(p.p>=mn&&p.p<=mx)));
   }
+  const mixed=new Set(base.flatMap(p=>p.t||[])).size>1, mum=p=>mixed&&(p.t||[])[0]==='490000'&&(p.t||[]).length===1?1:0;
   function sorted(arr){
     const a=[...arr];
     switch(L.sort){
@@ -581,7 +679,7 @@ function listing(opt){
       case 'name': a.sort((x,y)=>x.n.localeCompare(y.n,'hu')); break;
       case 'latest': a.sort((x,y)=>(+y.i)-(+x.i)); break;   // közelítés: a webshop sorban növekvő termékazonosítót ad
       case 'new': a.sort((x,y)=>(y.w|0)-(x.w|0)||x.k-y.k); break;
-      default: a.sort((x,y)=>x.k-y.k);
+      default: a.sort((x,y)=>mum(x)-mum(y)||x.k-y.k); // vegyes listán a kismama termékek hátrébb kerülnek, babatermékek elöl
     }
     return a;
   }
@@ -600,8 +698,7 @@ function listing(opt){
     const brands=[...allBrands].map(b=>[b,bc[b]||0]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'hu'));
     const sc={}; forSizes.forEach(p=>(p.s||[]).forEach(s=>sc[s]=(sc[s]||0)+1));
     const allSizes=[...new Set(base.flatMap(p=>p.s||[]))];
-    const sizeOrder=s=>{const m=String(s).match(/\d+/);return m?+m[0]:999};
-    allSizes.sort((a,b)=>sizeOrder(a)-sizeOrder(b)||String(a).localeCompare(String(b)));
+    allSizes.sort((a,b)=>sizeKey(a)-sizeKey(b)||String(a).localeCompare(String(b)));
     const prices=base.map(p=>p.p).filter(Boolean);
     const pmin=prices.length?Math.min(...prices):0, pmax=prices.length?Math.max(...prices):0;
     const bq=norm(L.bq);
@@ -701,7 +798,7 @@ function pageKelengye(){
   app.innerHTML=simpleHead('Babakelengye','A kórházi csomagtól a babaszobáig: pipáld ki, ami már megvan. A lista ezen az eszközön megmarad.',[['Babakelengye']])+`<div class="wrap kel">
     <div class="kel-bar"><b id="kelCount" aria-live="polite"></b><button type="button" class="btn btn-primary" id="kelPrint">Lista nyomtatása</button><button type="button" class="btn btn-soft" id="kelClear">Pipák törlése</button></div>
     <div class="kel-groups">${KELENGYE.map(([title,it],g)=>`<fieldset class="kel-group"><legend><h2>${esc(title)}</h2><span class="muted" data-gc="${g}"></span></legend>
-      ${it.map((x,i)=>{ const [label,t]=x.split('|'),h=kelHref(t),k=g+'-'+i; return `<div class="kel-item"><label><input type="checkbox" data-k="${k}" ${on[k]?'checked':''}><span>${esc(label)}</span></label>${h?`<a href="${h}">Megnézem</a>`:''}</div>`; }).join('')}
+      ${it.map((x,i)=>{ const [label,t]=x.split('|'),h=kelHref(t),k=g+'-'+i; return `<div class="kel-item"><label><input type="checkbox" data-k="${k}" ${on[k]?'checked':''}>${h?`<span class="sr-only">${esc(label)}</span></label><a href="${h}">${esc(label)}</a>`:`<span>${esc(label)}</span></label>`}</div>`; }).join('')}
     </fieldset>`).join('')}</div></div>`;
   const count=()=>{
     $('#kelCount').textContent=`${all.filter(k=>on[k]).length} / ${all.length} kipipálva`;
@@ -726,10 +823,16 @@ function topChips(base,href){
   return KB.tops.filter(t=>c[t.id]).map(t=>({label:t.name,n:c[t.id],href:href(t.id),on:false}));
 }
 function campaignsHTML(){
-  const act=activePromos().filter(p=>p[4]); if(!act.length) return '';
-  return `<div class="wrap" style="padding-top:8px"><h2 style="font-size:1.5rem;margin-bottom:14px">Érvényes kampányok</h2><div class="promos">${act.map(p=>`<a href="#/marka/${encodeURIComponent(p[0])}" class="promo"><div class="pimg"><img src="${IMG}cache/data/IAKCIO/${p[4]}" alt="${esc(p[0])} akció" loading="lazy" onerror="imgFail(this)"></div><div><span class="brand">${esc(p[0])}</span><h3>${esc(p[1])}</h3><div class="valid">Érvényes ${p[3].replaceAll('-','.')}.-ig <span class="countdown">${leftLabel(p[3])}</span></div></div></a>`).join('')}</div></div>`;
+  const act=activeCampaigns(); if(!act.length) return '';
+  // tömör, vízszintesen görgethető kampánysor, hogy a termékek már az első képernyőn látszódjanak
+  return `<div class="wrap camp-row" aria-label="Futó kampányok">${act.map(c=>`<a class="camp" href="${campaignHref(c)}"><img src="${FI}kamp-${c.id}.jpg" alt="" loading="lazy"><span><b>${esc(c.name)}</b><small>${esc(c.disc)} · ${c.end.slice(5).replace('-','.')}.-ig</small></span></a>`).join('')}</div>`;
 }
 function pageSale(q){
+  if(!activeCampaigns().length){ // nincs futó kampány: barátságos üzenet és hírlevél
+    document.title='Akciók – Kangaboo';
+    app.innerHTML=simpleHead('Akciók','Most éppen nincs futó kampányunk. Iratkozz fel a hírlevélre, és a következő heti akciókról elsőként értesülsz.',[['Akciók']])+`<div class="wrap" style="padding-bottom:48px"><a class="btn btn-ghost" href="#/ujdonsagok">Újdonságok böngészése</a></div>`+nlBand();
+    return;
+  }
   if(!FACETS.sale) return need(()=>ensureFacet('sale'),()=>pageSale(q),'list');
   const tf=q.get('k'); let base=FACETS.sale;
   const all=base; if(tf) base=base.filter(p=>p.t.includes(tf));
@@ -755,8 +858,8 @@ function pageBrand(name,q){
   const disp=be?be[0]:name;
   document.title=disp+' – Kangaboo';
   const chips=[{label:'Összes',n:all.length,href:'#/marka/'+encodeURIComponent(name),on:!tf},...topChips(all,id=>`#/marka/${encodeURIComponent(name)}?k=${id}`).map(c=>({...c,on:c.href.endsWith('='+tf)}))];
-  const promo=activePromos().find(p=>p[0]===k);
-  listing({key:'brand'+k+tf,head:simpleHead(disp,promo?`<b>${esc(promo[1])}</b> – ${esc(promo[2])} Érvényes: ${promo[3].replaceAll('-','.')}.-ig.`:`${all.length} ${esc(disp)} termék a Kangaboo kínálatában.`,[['Márkák','#/markak'],[disp]],'Márka'),base,chips});
+  const promo=activeCampaigns().find(c=>c.brand===k);
+  listing({key:'brand'+k+tf,head:simpleHead(disp,promo?`<b>${esc(promo.title)}</b> – ${esc(promo.disc)}. Érvényes: ${promo.end.replaceAll('-','.')}.-ig.`:`${all.length} ${esc(disp)} termék a Kangaboo kínálatában.`,[['Márkák','#/markak'],[disp]],'Márka'),base,chips});
 }
 function pageSearch(q){
   const v=(q.get('q')||'').trim();
@@ -827,7 +930,7 @@ function pageProduct(id){
   <div class="pdp">
     <div class="gallery ${gal.length>1?'':'single'}">
       ${gal.length>1?`<div class="thumbs">${gal.map((g,i)=>`<button class="${i?'':'on'}" data-g="${i}" aria-label="${i+1}. kép"><img src="${esc(g)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('')}</div>`:''}
-      <div class="main" id="gmain" role="button" tabindex="0" aria-pressed="false" aria-label="Kép nagyítása" style="color:${t?.meta.deep||'var(--muted)'}">${gal[0]?`<img src="${esc(gal[0])}" alt="${esc(p.n)}" style="position:absolute;inset:0;background:#fff" onerror="imgFail(this)">`:''}
+      <div class="main" id="gmain" role="button" tabindex="0" aria-pressed="false" aria-label="Kép nagyítása" style="color:${t?.meta.deep||'var(--muted)'}">${gal[0]?`<img src="${esc(gal[0])}" alt="${esc(p.n)}" style="position:absolute;inset:0" onload="this.style.background='#fff'" onerror="imgFail(this)">`:''}
         <div class="tags">${p.w?'<span class="tag new">Újdonság</span>':''}${sale?`<span class="tag sale">−${p.d}%</span>`:''}</div></div>
     </div>
     <div class="pinfo">
@@ -902,10 +1005,9 @@ function pageCart(){
     app.innerHTML=simpleHead('Kosár','',[['Kosár']])+`<div class="wrap" style="padding-bottom:90px"><div class="empty">${icon('i-bag')}<h3>A kosarad üres</h3><p>Nézz körül kategóriáink között, vagy válogass aktuális akcióinkból.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary" href="#/kategoriak">Vásárlás</a><a class="btn btn-ghost" href="#/akciok">Akciók</a></div></div></div>`;
     return;
   }
-  const gift=giftOnly(items), ship=shipFor(gift);
+  const gift=giftOnly(items);
   const sub=items.reduce((a,x)=>a+(x.p.p||0)*x.q,0);
   const free=sub>=30000;
-  const shipCost=free?0:SHIP[ship][1];
   app.innerHTML=simpleHead('Kosár',`${items.reduce((a,x)=>a+x.q,0)} termék a kosaradban`,[['Kosár']])+steps(0,onlinePay(store.get('checkout',{}).pay))+`<div class="wrap"><div class="cart">
     <div class="citems">${items.map((x,i)=>`<div class="citem">
       <a href="#/termek/${x.p.i}">${x.p.m?`<img src="${esc(img(x.p))}" alt="" onerror="imgFail(this)">`:'<span class="ph"></span>'}</a>
@@ -914,19 +1016,36 @@ function pageCart(){
     </div>`).join('')}</div>
     <aside class="summary">
       <h3>Összesítés</h3>
-      <div class="ship-bar">${gift?'Az ajándékutalványt e-mailben, ingyenesen küldjük. Az áruházban díszdobozban is átveheted.':free?'<b>🎉 Ingyenes szállítás!</b>':ship==='pickup'?`Az áruházi átvétel ingyenes. Házhozszállításnál és csomagpontnál még <b>${ft(30000-sub)}</b> hiányzik az ingyenes szállításhoz.`:`Még <b>${ft(30000-sub)}</b> és ingyenes a szállítás`}${gift?'':`<div class="bar"><i style="width:${Math.min(100,sub/300)}%"></i></div>`}</div>
-      ${shipRadios(ship,gift,free)}
+      <div class="ship-bar">${gift?'Az ajándékutalványt e-mailben, ingyenesen küldjük. Az áruházban díszdobozban is átveheted.':free?'<b>Ingyenes szállítás</b>: a rendelésed elérte a 30 000 Ft-ot.':`Még <b>${ft(30000-sub)}</b> hiányzik az ingyenes szállításhoz. Az áruházi átvétel mindig ingyenes.`}</div>
       <div class="srow"><span>Részösszeg</span><span>${ft(sub)}</span></div>
-      <div class="srow"><span>Szállítás</span><span>${shipCost?ft(shipCost):'Ingyenes'}</span></div>
-      <div class="srow total"><span>Végösszeg</span><span>${ft(sub+shipCost)}</span></div>
-      <div class="muted" style="font-size:.8rem">Az árak az ÁFÁ-t tartalmazzák.</div>
+      <div class="srow"><span>Szállítás</span><span>${gift||free?'Ingyenes':ft(SHIP.gls_pt[1])+'-tól'}</span></div>
+      <div class="srow total"><span>Összesen</span><span>${ft(sub)}</span></div>
+      <div class="muted" style="font-size:.8rem">A szállítási módot a pénztárban választod. Az árak az ÁFÁ-t tartalmazzák.</div>
       <a class="btn btn-coral btn-block" href="#/penztar">Tovább a pénztárhoz ${icon('i-arrow','sm')}</a>
       <a class="btn btn-soft btn-block" href="#/kategoriak">Vásárlás folytatása</a>
     </aside>
-  </div></div>`;
+  </div></div>
+  <section class="sec ak-sec" id="akSec" hidden><div class="wrap">
+    <div class="sec-h"><div><span class="eyebrow">Akciós termékek a kosarad mellé</span><h2>Ehhez ajánljuk</h2></div>
+      <div class="ak-nav"><button class="ak-arr" id="pcprev" aria-label="Előző termékek">${ARR_L}</button><button class="ak-arr" id="pcnext" aria-label="Következő termékek">${ARR_R}</button></div></div>
+    <div class="ak-row" id="pcrow"></div><div class="ak-bar"><i id="pcbar"></i></div>
+  </div></section>`;
+  recommend(items);
   $$('[data-q]').forEach(b=>b.onclick=()=>{const it=cart[+b.dataset.q]; it.q=Math.max(1,Math.min(99,it.q+ +b.dataset.d)); saveCart(); pageCart(); const n=$(`[data-q="${b.dataset.q}"][data-d="${b.dataset.d}"]`); if(n) n.focus();});
   $$('[data-rm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rm; cart.splice(i,1); saveCart(); pageCart(); const n=$(`[data-rm="${Math.min(i,cart.length-1)}"]`)||$('#app h1'); if(n){ if(n.tagName==='H1') n.setAttribute('tabindex','-1'); n.focus(); } });
-  $$('input[name=ship]').forEach(r=>r.onchange=()=>{store.set('ship',r.value); pageCart(); const n=$(`input[name=ship][value="${r.value}"]`); if(n) n.focus();});
+}
+// „Ehhez ajánljuk”: a kosár első termékének főkategóriájából, akciós termékek, ugyanazzal a kártyával, mint a főoldalon
+function recommend(items){
+  const cat=(items.find(x=>x.p.t&&x.p.t.length)||{p:{t:[]}}).p.t[0]; if(!cat) return;
+  const inCart=new Set(items.map(x=>x.id));
+  ensureFacet('sale').then(()=>{
+    const ids=FACETS.sale.filter(p=>p.t.includes(cat)&&!inCart.has(p.i)).sort((a,b)=>a.k-b.k).slice(0,10).map(p=>p.i);
+    return ensureCards(ids).then(()=>ids);
+  }).then(ids=>{
+    const row=$('#pcrow'); if(!row) return;
+    const ps=ids.map(id=>BYID[id]).filter(p=>p&&p.m&&p.o>p.p); if(!ps.length) return;
+    row.innerHTML=ps.map(saleCard).join(''); $('#akSec').hidden=false; stripNav(row,$('#pcprev'),$('#pcnext'),$('#pcbar'));
+  }).catch(()=>{});
 }
 function pageFavs(){
   document.title='Kedvencek – Kangaboo';
@@ -1309,6 +1428,7 @@ function route(){
   const q=new URLSearchParams(qs||'');
   const seg=path.split('/').filter(Boolean).map(decodeURIComponent);
   document.title='Kangaboo – Baba- és gyermekáruház';
+  document.body.classList.toggle('checkout',seg[0]==='penztar'); // pénztár: egyszerűsített fejléc
   if(window.closeMega) closeMega(); // oldalváltáskor a lenyíló menü bezárul
   $$('nav.main > .wrap > ul > li > a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#/'+seg[0]));
   switch(seg[0]){

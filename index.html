@@ -81,7 +81,7 @@
   <div class="wrap hdr">
     <button class="icon-btn menu-toggle" aria-label="Menü megnyitása" aria-haspopup="dialog" aria-expanded="false" onclick="toggleDrawer(true)"><svg class="icon"><use href="#i-menu"/></svg></button>
     <a href="#/" class="logo" aria-label="Kangaboo főoldal">
-      <img src="https://kangaboo.hu/image/cache/data/xkangaboo_logo-264x81.png.pagespeed.ic.E0vdkCZP6I.png" alt="Kangaboo" width="158" height="48" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wordmark',textContent:'Kangaboo'}))">
+      <img src="assets/img/fooldal/logo.png" alt="Kangaboo" width="158" height="48" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wordmark',textContent:'Kangaboo'}))">
     </a>
     <form class="search" role="search" id="searchForm" autocomplete="off">
       <label class="sr-only" for="q">Keresés a termékek között</label>
@@ -89,6 +89,7 @@
       <button aria-label="Keresés"><svg class="icon"><use href="#i-search"/></svg></button>
       <div class="suggest" id="suggest" hidden></div>
     </form>
+    <div class="co-head"><span><svg class="icon sm" aria-hidden="true"><use href="#i-card"/></svg>Biztonságos fizetés</span><a href="tel:+36205396930"><svg class="icon sm" aria-hidden="true"><use href="#i-phone"/></svg>+36 20 539 6930</a></div>
     <div class="hdr-actions">
       <a href="#/kereses" class="icon-btn search-mobile" aria-label="Keresés"><svg class="icon"><use href="#i-search"/></svg></a>
       <a href="#/fiokom" class="hdr-link hide-s"><svg class="icon"><use href="#i-user"/></svg><span>Fiókom</span></a>
@@ -121,7 +122,7 @@
   <div class="scrim" aria-hidden="true" onclick="toggleDrawer(false)"></div>
   <div class="panel" role="dialog" aria-modal="true" aria-label="Menü" tabindex="-1">
     <div class="drawer-head">
-      <img class="drawer-logo" src="https://kangaboo.hu/image/cache/data/xkangaboo_logo-264x81.png.pagespeed.ic.E0vdkCZP6I.png" alt="Kangaboo" width="132" height="40">
+      <img class="drawer-logo" src="assets/img/fooldal/logo.png" alt="Kangaboo" width="132" height="40">
       <button class="icon-btn" onclick="toggleDrawer(false)" aria-label="Menü bezárása"><svg class="icon"><use href="#i-close"/></svg></button>
     </div>
     <div id="drawerBody"></div>
@@ -134,14 +135,23 @@
 
 <footer class="site-foot">
   <div class="wrap">
-    <div class="f-top">
-      <div class="f-brand">
-        <img src="https://kangaboo.hu/image/cache/data/xkangaboo_logo-264x81.png.pagespeed.ic.E0vdkCZP6I.png" alt="Kangaboo" width="158" height="48" class="f-logo">
-        <p>Babaáruházak és webshop: minden, ami a várandóssághoz és a gyermekkor első éveihez kell.</p>
-        <div class="socials">
-          <a href="https://www.facebook.com/kangaboo.hu/" target="_blank" rel="noopener" aria-label="Kangaboo a Facebookon"><svg class="icon"><use href="#i-fb"/></svg></a>
-          <a href="https://www.instagram.com/kangaboo_gyermekaruhazak/" target="_blank" rel="noopener" aria-label="Kangaboo az Instagramon"><svg class="icon"><use href="#i-ig"/></svg></a>
-          <a href="https://www.youtube.com/channel/UCHzkI4LPwCxP8IKhLpyEOlg/featured" target="_blank" rel="noopener" aria-label="Kangaboo a YouTube-on"><svg class="icon"><use href="#i-yt"/></svg></a>
+    <div class="ft-grid">
+      <div class="fleft">
+        <div class="f-brand">
+          <a href="#/" class="flogo"><img src="assets/img/fooldal/logo.png" alt="Kangaboo baby &amp; kid" width="158" height="48"></a>
+          <p>Babaáruházak és webshop: minden, ami a várandóssághoz és a gyermekkor első éveihez kell.</p>
+          <div class="soc">
+            <a class="ig" href="https://www.instagram.com/kangaboo_gyermekaruhazak/" target="_blank" rel="noopener" aria-label="Kangaboo az Instagramon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 16.7 12 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm6-7.9a1.1 1.1 0 1 1-1.1-1.1A1.1 1.1 0 0 1 18 7.1zM21.9 8.2a5.4 5.4 0 0 0-1.5-3.8 5.5 5.5 0 0 0-3.8-1.5C15.1 2.8 8.9 2.8 7.4 2.9a5.5 5.5 0 0 0-3.8 1.5A5.4 5.4 0 0 0 2.1 8.2c-.1 1.5-.1 6.1 0 7.6a5.4 5.4 0 0 0 1.5 3.8 5.5 5.5 0 0 0 3.8 1.5c1.5.1 7.7.1 9.2 0a5.4 5.4 0 0 0 3.8-1.5 5.5 5.5 0 0 0 1.5-3.8c.1-1.5.1-6.1 0-7.6zM19.9 17.5a3.1 3.1 0 0 1-1.7 1.7c-1.2.5-4 .4-5.2.4s-4.1.1-5.2-.4a3.1 3.1 0 0 1-1.7-1.7c-.5-1.2-.4-4-.4-5.5s-.1-4.3.4-5.5a3.1 3.1 0 0 1 1.7-1.7C8.9 4.3 11.7 4.4 13 4.4s4.1-.1 5.2.4a3.1 3.1 0 0 1 1.7 1.7c.5 1.2.4 4 .4 5.5s.1 4.3-.4 5.5z"/></svg></a>
+            <a class="fb" href="https://www.facebook.com/kangaboo.hu/" target="_blank" rel="noopener" aria-label="Kangaboo a Facebookon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3a21 21 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a>
+            <a class="yt" href="https://www.youtube.com/channel/UCHzkI4LPwCxP8IKhLpyEOlg/featured" target="_blank" rel="noopener" aria-label="Kangaboo a YouTube-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
+          </div>
+        </div>
+        <div class="f-col f-contact"><h2>Ügyfélszolgálat</h2>
+          <a href="tel:+36205396930" class="f-phone">+36 20 539 6930</a>
+          <span>Hétfő–péntek 8–15 óra</span>
+          <a href="mailto:info@kangaboo.hu">info@kangaboo.hu</a>
+          <span>Kangaboo Kft.<br>1097 Budapest, Soroksári út 164.</span>
+          <a href="#/kapcsolat" class="write">Írj nekünk</a>
         </div>
       </div>
       <div class="f-col"><h2>Termékeink</h2><ul id="footCats"></ul></div>
@@ -169,13 +179,12 @@
           <li><a href="https://kangaboo.hu/termek_visszahivas" target="_blank" rel="noopener">Termék visszahívás</a></li>
         </ul>
       </div>
-      <div class="f-col f-contact"><h2>Ügyfélszolgálat</h2>
-        <p><a href="tel:+36205396930" class="f-phone">+36 20 539 6930</a><br>Hétfő–péntek 8–15 óra</p>
-        <p><a href="mailto:info@kangaboo.hu">info@kangaboo.hu</a></p>
-        <p>Kangaboo Kft.<br>1097 Budapest, Soroksári út 164.</p>
-        <a href="#/kapcsolat" class="btn btn-line btn-sm">Írj nekünk</a>
-      </div>
     </div>
+    <div class="paylogos"><span>Biztonságos fizetés és megbízható vásárlás</span><div class="pl-row">
+      <img src="assets/img/fooldal/fiz-arukereso.png" alt="Árukereső.hu" style="height:21px">
+      <img src="assets/img/fooldal/fiz-simplepay.png" alt="OTP SimplePay, Mastercard, Maestro, Visa, Visa Electron, American Express" style="height:28px">
+      <img src="assets/img/fooldal/fiz-milpay.png" alt="MilPay" style="height:26px">
+    </div></div>
     <div class="f-bottom">
       <span>© 2026 Kangaboo Kft.</span>
       <nav aria-label="Jogi információk">
