@@ -63,7 +63,8 @@ A kangaboo.hu kb. 1 000 termékoldal lekérése után letiltotta a további let�
 - **Kapcsolat és visszahívás:** az oldalon belül visszajelez; ha be van állítva a `window.KB_FORM_ENDPOINT`, oda POST-olja.
 - **Hírlevél, fiók, babakelengye, ajándékutalvány:** az oldalon belül működnek (localStorage). Csak az ajándékutalványt tartalmazó kosár e-mailes kézbesítést vagy díszdobozos áruházi átvételt kínál, díj nélkül.
 - **Szűrők:** a lista szűrői és rendezése a címben vannak (`?akcio=1&marka=…&rend=asc`), így a link megosztható.
-- **Külső oldalak maradnak:** blog, jogi dokumentumok (ÁSZF, adatvédelem, elállás, akciós szabályzatok), Termék tesztek, Primigi cipők, az áruházak fotógalériái.
+- **Belső oldalak:** a blog (`#/blog`, `data/blog.js`) és az információs oldalak (`#/info/<név>`, `data/info.js`: ÁSZF, adatvédelem, elállás, akciós szabályzatok, Termék tesztek, Primigi cipők, termék-visszahívás, Debrecen, áruházi galériák) a régi oldalról egyszer letöltve (`scripts/blog.py`, `scripts/info.py`). Az ÁSZF és az adatvédelmi szabályzat a virtualjog.hu beágyazott dokumentuma.
+- **Kampányok:** az `assets/app.js` `CAMPAIGNS` és `BANNERS` tömbje; lejárat után maguktól eltűnnek.
 
 ## Élesítés előtt
 

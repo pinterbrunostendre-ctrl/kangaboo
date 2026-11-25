@@ -925,3 +925,19 @@ a.more:hover{color:var(--sale);border-color:var(--sale)}
 body.checkout .topbar,body.checkout nav.main,body.checkout #searchForm,body.checkout .hdr-actions,body.checkout .menu-toggle{display:none}
 body.checkout .co-head{display:flex}
 @media (max-width:560px){.co-head{gap:12px;font-size:.85rem}}
+
+/* blog */
+.blog-list{margin-top:18px}
+.article{max-width:760px;padding-bottom:24px}
+.article h1{font-size:clamp(1.9rem,3.4vw,2.8rem);font-weight:500;margin:8px 0 6px}
+.art-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:22px;margin:18px 0 26px;background:var(--soft)}
+.art-body{font-size:1.06rem;line-height:1.7}
+.art-body p,.art-body ul{margin:0 0 1em}.art-body ul{padding-left:1.3em}
+.art-body h2{font-size:1.6rem;font-weight:500;margin:1.6em 0 .5em}.art-body h3{font-size:1.25rem;font-weight:500;margin:1.3em 0 .4em}
+
+.info-page img{border-radius:16px;margin:12px 0;width:100%;height:auto}
+.info-page iframe{width:100%;height:80vh;min-height:600px;border:1px solid var(--line);border-radius:16px}
+
+.soc-sm{gap:6px;margin-left:6px}.soc-sm a{width:26px;height:26px}.soc-sm svg{width:14px;height:14px}
+.info-card .soc{margin-top:12px}
+@media (max-width:760px){.topbar .soc-sm{display:none}}

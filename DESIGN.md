@@ -15,16 +15,15 @@ World: **"Toy blocks"**: a bright shop interface built from the logo's five colo
 - Category colours cycle orange, pink, sun, lime, blue (the logo order).
 
 ## Type
-- Display: Baloo 2, 700/800: rounded and heavy like the Kangaboo wordmark. Headings only.
-- Text: Figtree 400/500/600/700.
-- Scale: 14, 16, 18, 22, 28, 36, 48, 64. Body 16/1.6. Sentence case and no tracked capitals or eyebrows.
+- One family: **Outfit** (variable 300–600), stored locally in `assets/fonts/`. Headings 400–500, body 300–400, buttons and prices 500–600.
+- Small uppercase eyebrows (pink, tracked) above home-page section titles, as in the approved home mock-up (`docs/latvanyterv/fooldal-banner.html`).
 
 ## Shape and depth
 - Radius: 8 (inputs, chips), 14 (cards, photos), 24 (blocks and panels), pill for buttons.
 - Shadow only on lifted things (menus, toast, hover lift): 0 10px 30px rgb(74 36 76 / .12).
 
 ## Signature
-The category wall on the home page: ten solid colour blocks in a mosaic (the two largest categories take double tiles), big white line icons, product counts. This is the one loud element; every other section is quiet.
+The home page follows the approved mock-up: a full-width campaign banner carousel, "A hét akciói" spotlight with a live countdown, and the "Most kedvezőbb áron" strip of sale cards on pale logo-tint image fields. Campaigns come from data (`CAMPAIGNS`, `BANNERS` in app.js) and disappear when they expire; with no running campaign the page starts at the featured brands.
 
 ## Motion
-The hero enters once on load. Hover: linked cards lift 2px, photos zoom 1.03 inside their frame, buttons darken and press, links draw their underline. No timed carousels, no scroll reveals. Everything rests under reduced motion.
+The banner slides every 3 s (0.6 s), the weekly spotlight changes every 4 s; both pause on hover and in a background tab. Hover: photos zoom 1.04, buttons darken. No scroll reveals. Under reduced motion nothing slides.
