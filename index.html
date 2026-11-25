@@ -15,9 +15,7 @@
 <meta property="og:description" content="Babaruha, kismama termékek, babakocsik, autósülések és játékok. Ingyenes szállítás 30 000 Ft felett, 6 áruház.">
 <meta property="og:image" content="https://kangaboo.hu/image/cache/data/xkangaboo_logo-264x81.png.pagespeed.ic.E0vdkCZP6I.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234A244C'/%3E%3Ccircle cx='20' cy='22' r='7' fill='%23F05A28'/%3E%3Ccircle cx='38' cy='18' r='6' fill='%23DF3C73'/%3E%3Ccircle cx='46' cy='34' r='6' fill='%23F5B021'/%3E%3Ccircle cx='30' cy='40' r='7' fill='%23CDD330'/%3E%3Ccircle cx='16' cy='42' r='5' fill='%2334B2DD'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -191,6 +189,21 @@
   </div>
 </footer>
 
+<section class="cookie" id="cookie" aria-label="Sütik" hidden>
+  <div class="cookie-in">
+    <p><b>Sütiket használunk.</b> A szükséges sütik nélkül nem működne a kosár és a pénztár. Statisztikai és marketing sütit csak a hozzájárulásoddal használunk. Részletek: <a href="https://kangaboo.hu/adatvedelmi-szabalyzat" target="_blank" rel="noopener">adatvédelmi szabályzat</a>.</p>
+    <div class="cookie-opts" hidden>
+      <label><input type="checkbox" checked disabled> Szükséges sütik (mindig aktív)</label>
+      <label><input type="checkbox" id="ckStat"> Statisztika: látogatottság mérése</label>
+      <label><input type="checkbox" id="ckMkt"> Marketing: személyre szabott ajánlatok</label>
+    </div>
+    <div class="cookie-btns">
+      <button class="btn btn-ghost" data-ck="custom">Testreszabás</button>
+      <button class="btn btn-ghost" data-ck="none">Elutasítás</button>
+      <button class="btn btn-primary" data-ck="all">Elfogadás</button>
+    </div>
+  </div>
+</section>
 <div class="toast" id="toast" role="status"><svg class="icon"><use href="#i-check"/></svg><span></span></div>
 
 <script defer src="data/home.js"></script>

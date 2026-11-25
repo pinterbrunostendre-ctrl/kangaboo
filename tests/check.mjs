@@ -206,5 +206,40 @@ if(want('t11')){ // végső átnézés: nem utalunk egy „eredeti” másik old
   ok('t11 leírás nélküli termék: nem küld a kangaboo.hu-ra, segítséget ad',!!found&&!(await ev(leak))&&await ev("!!document.querySelector('.desc-later a[href^=\"tel:\"]')&&!!document.querySelector('.desc-later a[href=\"#/kapcsolat\"]')"),found);
   await go('#/torzsvasarlo');ok('t11 törzsvásárlói oldal: nincs „a kangaboo.hu-n”',!(await ev(leak)));
 }
+if(want('t12')){ // 1. szakasz: fejléc, élő kereső, ☰ menü, menühibák, süti-sáv, Outfit
+  await size(1280);await go('#/',3000);
+  ok('t12 egyetlen kereső',await ev("document.querySelectorAll('input[type=search]').length")===1,await ev("document.querySelectorAll('input[type=search]').length"));
+  ok('t12 nincsenek gyorskereső gombok',!(await ev("!!document.querySelector('main .quick-search, main .chips a[href^=\"#/kereses\"]')")));
+  const sq=v=>ev(`(()=>{const e=document.getElementById('q');e.focus();e.value=${JSON.stringify(v)};e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+  await sq('ba');await sleep(1500);ok('t12 2 betűnél nem nyílik',await ev("document.getElementById('suggest').hidden"));
+  await sq('babakocs');await sleep(2500);
+  ok('t12 3 betűtől: termékek fotóval, árral',await ev("[...document.querySelectorAll('#suggest .sg-prod')].length>0&&!!document.querySelector('#suggest .sg-prod img')&&/Ft/.test(document.querySelector('#suggest .sg-prod').innerText)"));
+  ok('t12 alul: Összes találat (N)',await ev("/^Összes találat \\(\\d+\\)$/.test(document.querySelector('#suggest a.all').innerText.trim())"),await ev("document.querySelector('#suggest a.all')?.innerText"));
+  await sq('cybex');await sleep(1200);
+  ok('t12 márka felül, logóval',await ev("(()=>{const f=document.querySelector('#suggest .sg-title');return f&&f.textContent==='Márkák'&&!!document.querySelector('#suggest .sg-brand img[src*=\"markak/\"]')})()"));
+  await sq('');await ev("document.getElementById('q').blur()");
+  const NSUB=(()=>{const w={};new Function('window',readFileSync(new URL('../data/home.js',import.meta.url),'utf8'))(w);return w.KB_HOME.tops.reduce((n,t)=>n+t.subs.length,0)})();
+  ok('t12 ☰ menü: az összes alkategória link',await ev("new Set([...document.querySelectorAll('#mega a[href^=\"#/kategoria/\"]')].map(a=>a.getAttribute('href')).filter(h=>h.split('/').length===4)).size")===NSUB,await ev("document.querySelectorAll('#mega a').length+' / '+document.getElementById('mega').innerHTML.slice(0,200)"));
+  ok('t12 kategóriasorrend a régi oldalé',await ev("document.querySelector('#mega .mega-tops a').textContent.trim()")==='Baba- és gyerekruha');
+  await go('#/akciok');await go('#/markak',1200);
+  const col=s=>ev(`getComputedStyle(document.querySelector('nav.main a[href="${s}"]')).color`);
+  ok('t12 Akciók nem aktív más oldalon',!(await ev("document.querySelector('nav.main a[href=\"#/akciok\"]').classList.contains('active')"))&&(await col('#/akciok'))===(await col('#/ujdonsagok')),await col('#/akciok'));
+  await ev("document.getElementById('mega').classList.remove('closed');document.body.classList.add('mega-open')");
+  await ev("location.hash='#/uzleteink'");await sleep(50);
+  ok('t12 fülcím azonnal vált',/Üzleteink/.test(await ev('document.title')),await ev('document.title'));
+  ok('t12 lenyíló menü oldalváltáskor bezárul',await ev("document.getElementById('mega').classList.contains('closed')&&!document.body.classList.contains('mega-open')"));
+  await sleep(1500);
+  ok('t12 Outfit az egész oldalon',await ev("getComputedStyle(document.body).fontFamily.startsWith('Outfit')&&getComputedStyle(document.querySelector('h1')).fontFamily.startsWith('Outfit')"));
+  ok('t12 betű helyben, Google Fonts nélkül',await ev("!document.querySelector('link[href*=\"googleapis\"]')&&[...document.styleSheets].some(s=>{try{return [...s.cssRules].some(r=>r.cssText.includes('fonts/outfit-latin'))}catch{return false}})"));
+  ok('t12 címsor súlya 400–500',await ev("+getComputedStyle(document.querySelector('h1')).fontWeight<=500"));
+  ok('t12 ragadós fejléc',await ev("getComputedStyle(document.getElementById('hdr')).position")==='sticky');
+  ok('t12 felső lila sáv: szállítás, telefon, nyitvatartás',await ev("(()=>{const t=document.querySelector('.topbar').innerText;return /Ingyenes szállítás/.test(t)&&/\\+36 20 539 6930/.test(t)&&/8–15/.test(t)})()"));
+  // süti-sáv
+  await ev("localStorage.removeItem('kb_cookie')");await cmd('Page.reload');await sleep(3000);
+  ok('t12 süti-sáv megjelenik',await ev("(()=>{const b=document.getElementById('cookie');return !!b&&!b.hidden&&['Elfogadás','Elutasítás','Testreszabás'].every(x=>b.innerText.includes(x))})()"));
+  await ev("[...document.querySelectorAll('#cookie button')].find(b=>b.textContent.trim()==='Elutasítás').click()");
+  await cmd('Page.reload');await sleep(3000);
+  ok('t12 a döntés megmarad',await ev("(document.getElementById('cookie')?.hidden??true)&&JSON.parse(localStorage.getItem('kb_cookie')).stat===false"));
+}
 ok('nincs JS-hiba',!errs.length,errs.join(' | '));
 ch.kill();process.exit(fail?1:0);

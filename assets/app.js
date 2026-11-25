@@ -2,6 +2,10 @@
 (function(){
 'use strict';
 const KB = window.KB_HOME || {tops:[],topN:{},subN:{},popular:[],deals:[],news:[],mega:{},topBrands:[],total:0,saleCount:0,brandCount:0};
+// a kategóriák sorrendje mindenhol a régi kangaboo.hu menüjéé
+{const O=['500000','490000','510000','670000','560000','540000','520000','570000','550000','660000'],S={570000:['575000','574900'],660000:['664900','665500','666500','665100','665200','666600','665400','665300','665000','666800','665600','666700','666900']};
+ const at=(l,x)=>{const i=l.indexOf(x);return i<0?99:i;};
+ KB.tops.sort((a,b)=>at(O,a.id)-at(O,b.id)); KB.tops.forEach(t=>S[t.id]&&t.subs.sort((a,b)=>at(S[t.id],a.id)-at(S[t.id],b.id)));}
 // <script> alapú betöltő: fájlból (file://) megnyitva is működik, ahol a fetch nem
 const LOADS={};
 function loadScript(src){
@@ -196,14 +200,12 @@ const crumbs = list => `<nav class="crumbs" aria-label="Morzsamenü"><a href="#/
 function buildNav(){
   const mega=$('#mega');
   mega.innerHTML=`<div class="mega-in"><div class="mega-tops">${KB.tops.map((t,i)=>`<a href="#/kategoria/${t.id}" data-top="${t.id}" class="${i?'':'on'}">${esc(t.name)}${icon('i-chev-r','sm chev')}</a>`).join('')}</div><div class="mega-pane" id="megaPane"></div></div>`;
-  const pane=$('#megaPane');
+  // a régi menühöz hasonlóan minden főkategória összes alkategóriája ott van linkként; egérrel/fókusszal váltunk
+  $('#megaPane').innerHTML=KB.tops.map(t=>`<div class="mega-group" data-top="${t.id}"><h3>${esc(t.name)} <a href="#/kategoria/${t.id}">Összes termék (${topCount(t.id)})</a></h3>
+      <div class="mega-subs">${t.subs.map(s=>`<a href="#/kategoria/${t.id}/${s.id}">${esc(s.name)}<span>${subCount[s.id]||0}</span></a>`).join('')}</div></div>`).join('');
   const show=id=>{
-    const t=TOP[id]; if(!t) return;
     $$('.mega-tops a').forEach(a=>a.classList.toggle('on',a.dataset.top===id));
-    const feat=(KB.mega||{})[id]||[];
-    pane.innerHTML=`<h3>${esc(t.name)} <a href="#/kategoria/${t.id}">Összes termék (${topCount(t.id)})</a></h3>
-      <div class="mega-subs">${t.subs.map(s=>`<a href="#/kategoria/${t.id}/${s.id}">${esc(s.name)}<span>${subCount[s.id]||0}</span></a>`).join('')}</div>
-      ${feat.length?`<div class="mega-feat">${feat.map(p=>`<a href="#/termek/${p.i}"><img src="${esc(img(p))}" alt="" loading="lazy" onerror="imgFail(this)"><div><b>${esc(p.n)}</b><span>${ft(p.p)} · −${p.d}%</span></div></a>`).join('')}</div>`:''}`;
+    $$('.mega-group').forEach(g=>g.hidden=g.dataset.top!==id);
   };
   $$('.mega-tops a').forEach(a=>{ a.addEventListener('mouseenter',()=>show(a.dataset.top)); a.addEventListener('focus',()=>show(a.dataset.top)); });
   $('.has-mega > a').addEventListener('focus',()=>$('#mega').classList.remove('closed'));
@@ -291,20 +293,20 @@ function buildSearch(){
   let sel=-1;
   const render=()=>{
     const v=q.value.trim();
-    if(v.length<2){ sg.hidden=true; return; }
+    if(v.length<3){ sg.hidden=true; return; }
     if(!SEARCH){
       sg.innerHTML='<div class="sg-title" aria-live="polite">Keresés betöltése…</div>'; sg.hidden=false;
       ensureSearch().then(render,()=>{ sg.innerHTML='<div class="sg-title">A keresés most nem érhető el.</div>'; });
       return;
     }
     const res=searchP(v);
+    const ids=res.slice(0,6).map(r=>r.i); // a fotóhoz a kártyaadat kell: betöltjük, majd újrarajzolunk, ha még ez a keresés
+    if(!cardsReady(ids)) ensureCards(ids).then(()=>{ if(q.value.trim()===v) render(); },()=>{});
     const brands=searchBrands().filter(b=>norm(b.name).includes(norm(v))).slice(0,3);
-    const cats=KB.tops.flatMap(t=>t.subs.map(s=>({t,s}))).filter(x=>norm(x.s.name).includes(norm(v))).slice(0,3);
     sg.innerHTML=
-      (cats.length?`<div class="sg-title">Kategóriák</div>`+cats.map(x=>`<a href="#/kategoria/${x.t.id}/${x.s.id}">${(q=>q?`<img src="${esc(img(q))}" alt="" onerror="imgFail(this)">`:'')((ps=>ps.find(p=>(p.c||[]).includes(x.s.id))||ps.find(p=>p.t.includes(x.t.id)))(Object.values(BYID).filter(p=>p.m)))}<div><div class="sn">${hl(x.s.name,v)}</div><div class="sp">${esc(x.t.name)}</div></div></a>`).join(''):'')+
-      (brands.length?`<div class="sg-title">Márkák</div>`+brands.map(b=>`<a href="#/marka/${encodeURIComponent(b.name)}"><span class="ph" style="display:grid;place-items:center;font-family:var(--display);font-weight:700">${esc(b.name[0])}</span><div><div class="sn">${hl(b.name,v)}</div><div class="sp">${b.n} termék</div></div></a>`).join(''):'')+
-      (res.length?`<div class="sg-title">Termékek</div>`+res.slice(0,6).map(r=>{const p=BYID[r.i]||r;return `<a href="#/termek/${p.i}">${p.m?`<img src="${esc(img(p))}" alt="" onerror="imgFail(this)">`:'<span class="ph"></span>'}<div><div class="sn">${hl(p.n,v)}</div><div class="sp">${esc(p.b)} · ${ft(p.p)}</div></div></a>`}).join(''):'')+
-      `<a class="all" href="#/kereses?q=${encodeURIComponent(v)}">${res.length?`Mind a ${res.length} találat`:'Nincs találat: keresés a teljes kínálatban'}</a>`;
+      (brands.length?`<div class="sg-title">Márkák</div>`+brands.map(b=>{const l=BRAND_LOGOS[b.name.toUpperCase()];return `<a class="sg-brand" href="#/marka/${encodeURIComponent(b.name)}">${l?`<img src="assets/img/markak/${l}" alt="">`:`<span class="ph">${esc(b.name[0])}</span>`}<div><div class="sn">${hl(b.name,v)}</div><div class="sp">${b.n} termék</div></div></a>`}).join(''):'')+
+      (res.length?`<div class="sg-title">Termékek</div>`+res.slice(0,6).map(r=>{const p=BYID[r.i]||r;return `<a class="sg-prod" href="#/termek/${p.i}">${p.m?`<img src="${esc(img(p))}" alt="" onerror="imgFail(this)">`:'<span class="ph"></span>'}<div><div class="sn">${hl(p.n,v)}</div><div class="sp">${esc(p.b)} · ${ft(p.p)}</div></div></a>`}).join(''):'')+
+      `<a class="all" href="#/kereses?q=${encodeURIComponent(v)}">${res.length?`Összes találat (${res.length})`:'Nincs találat: keresés a teljes kínálatban'}</a>`;
     sg.hidden=false; sel=-1;
   };
   let deb; q.addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(render,120)});
@@ -360,6 +362,8 @@ const BLOG=[
 ];
 const LOGO=IMG+'cache/data/xkangaboo_logo-264x81.png.pagespeed.ic.E0vdkCZP6I.png';
 const MAILTO='info@kangaboo.hu';
+// a kangaboo.hu/markak oldalon logóval kiemelt márkák (név nagybetűvel → fájl az assets/img/markak/ mappában, adatbeli azonosító)
+const BRAND_LOGOS={'COCCODRILLO':'coccodrillo.jpg','NAME IT':'nameit.jpg','D.D.STEP':'ddstep.jpg','LIONELO':'lionelo.jpg','KIKKA BOO':'kikkaboo.jpg','AVENT':'avent.png','CYBEX':'cybex.jpg','FISHER PRICE':'fisherprice.jpg'};
 // a böngésző saját ellenőrzése + hibaüzenet a mező alatt
 // gépelés közben: ha a mező már érvényes, a hibaüzenete eltűnik
 function liveErrors(form){
@@ -452,7 +456,6 @@ function pageHome(){
   // a hős négy képe: érvényes kampányok, ha kevés, a legnagyobb kedvezményű termékek
   const heroTiles=[...active.filter(p=>p[4]).map(p=>({href:'#/marka/'+encodeURIComponent(p[0]),src:promoImg(p[4]),alt:p[0]+' akció: '+p[1],until:p[3]})),
     ...deals.map(p=>({href:'#/termek/'+p.i,src:img(p),alt:p.n}))].slice(0,4);
-  const quick=[['babakocsi','Babakocsi'],['autósülés','Autósülés'],['body','Body'],['etetőszék','Etetőszék']];
   // a két legnagyobb kategória dupla kocka, a következő kettő széles
   const order=[...KB.tops].sort((a,b)=>topCount(b.id)-topCount(a.id)).map(t=>t.id);
   const tabs=[['pop','Népszerű most',popular],['deal','Akciós',deals],['new','Újdonságok',news]].filter(x=>x[2].length);
@@ -462,12 +465,6 @@ function pageHome(){
       <h1>Baba- és gyerekáruház, webshop és 6 áruház</h1>
       <div>
         <p class="lead">${KB.total.toLocaleString('hu-HU')} termék ${KB.brandCount} márkától: babaruha, kismama termékek, babakocsik, autósülések és játékok. 30 000 Ft felett ingyen szállítunk, a rendelést bármelyik áruházunkban ingyen átveheted.</p>
-        <form class="hero-search" role="search" onsubmit="event.preventDefault();const v=this.q.value.trim();if(v)go('#/kereses?q='+encodeURIComponent(v))">
-          <label class="sr-only" for="hq">Keresés a termékek között</label>
-          <input type="search" id="hq" name="q" placeholder="Mit keresel?" autocomplete="off">
-          <button class="btn btn-primary">${icon('i-search','sm')}<span>Keresés</span></button>
-        </form>
-        <div class="quicklinks"><a href="#/akciok" class="q-sale">${KB.saleCount.toLocaleString('hu-HU')} akciós termék</a>${quick.map(q=>`<a href="#/kereses?q=${encodeURIComponent(q[0])}">${q[1]}</a>`).join('')}</div>
       </div>
     </div>
     <div class="hero-deals">${heroTiles.map(x=>`<a href="${x.href}"><img src="${esc(x.src)}" alt="${esc(x.alt)}" onerror="imgFail(this)">${x.until?`<span class="until">${leftLabel(x.until)}</span>`:''}</a>`).join('')}</div>
@@ -1312,6 +1309,7 @@ function route(){
   const q=new URLSearchParams(qs||'');
   const seg=path.split('/').filter(Boolean).map(decodeURIComponent);
   document.title='Kangaboo – Baba- és gyermekáruház';
+  if(window.closeMega) closeMega(); // oldalváltáskor a lenyíló menü bezárul
   $$('nav.main > .wrap > ul > li > a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#/'+seg[0]));
   switch(seg[0]){
     case undefined: case '': pageHome(); break;
@@ -1354,6 +1352,18 @@ document.addEventListener('keydown',e=>{
 });
 
 buildNav(); buildSearch(); badge();
+// süti-tájékoztató: a döntés a kb_cookie kulcsban marad ({stat,mkt})
+(function cookieBar(){
+  const b=$('#cookie'); if(!b||store.get('cookie',null)) return;
+  b.hidden=false; const opts=b.querySelector('.cookie-opts');
+  const save=v=>{ store.set('cookie',v); b.hidden=true; };
+  b.addEventListener('click',e=>{ const k=e.target.closest('[data-ck]')?.dataset.ck; if(!k) return;
+    if(k==='all') save({stat:true,mkt:true});
+    else if(k==='none') save({stat:false,mkt:false});
+    else if(opts.hidden){ opts.hidden=false; e.target.textContent='Kiválasztottak mentése'; }
+    else save({stat:$('#ckStat').checked,mkt:$('#ckMkt').checked});
+  });
+})();
 (function(){const h=$('#hdr'),set=()=>document.documentElement.style.setProperty('--hdr-h',h.offsetHeight+'px');set();if(window.ResizeObserver)new ResizeObserver(set).observe(h);})();
 if(KB.asof){
 }
