@@ -941,3 +941,38 @@ body.checkout .co-head{display:flex}
 .soc-sm{gap:6px;margin-left:6px}.soc-sm a{width:26px;height:26px}.soc-sm svg{width:14px;height:14px}
 .info-card .soc{margin-top:12px}
 @media (max-width:760px){.topbar .soc-sm{display:none}}
+
+.kat-sel{font:inherit;padding:10px 14px;border:1.5px solid var(--line-2);border-radius:12px;background:#fff;color:var(--ink);min-width:260px;max-width:100%;margin:6px 0 4px}
+
+.brands-h{font-size:1.4rem;font-weight:500;margin:4px 0 14px}
+.brands-h+.brand-logos{margin-bottom:28px}
+.show-wrap .thumbs{margin:0 0 28px}
+
+/* babakelengye: többoszlopos lista színes csoportcímekkel */
+.kel-cols{columns:3 300px;column-gap:40px;padding-bottom:72px}
+.kel-cols .kel-group{break-inside:avoid;margin:0 0 28px;border:0;padding:0}
+.kel-cols h2{font-size:1.25rem;font-weight:500;margin-bottom:8px}
+.kel-cols ul{list-style:none;padding:0;display:grid;gap:4px}
+.kel-cols li{padding:3px 0;border-bottom:1px solid var(--line)}
+.kel-cols a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.kel-cols a:hover{color:var(--action);text-decoration-color:currentColor}
+@media (max-width:700px){.kel-cols{columns:1}}
+@media print{.topbar,header.site,.site-foot,.kel-bar,.crumbs,.cookie,.toast,.rainbow-bar{display:none!important}.kel-cols{columns:2;padding:0}.kel-cols a{text-decoration:none}}
+
+/* 6. mobil banner: a doboz a kép magassága, nyilak nélkül, pöttyök a képen */
+@media (max-width:700px){.bn-arr{display:none}.bn-slide img{display:block}.bn-dots{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);margin:0;background:rgb(255 255 255 / .8);padding:5px 8px}}
+/* 7. kedvezmény-kapszula: logó-rózsaszín */
+.ak-off,.tag.sale,.pinfo .pct{background:var(--pink)}
+.pinfo .pct{color:#fff;font-weight:500;font-size:.95rem;padding:5px 12px;border-radius:99px;align-self:center}
+.pinfo .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}.pinfo .price .save{flex-basis:100%;color:var(--ink-2)}
+/* 8. felső sáv egy sorban */
+.topbar .wrap{flex-wrap:nowrap;white-space:nowrap;gap:16px}
+.topbar .tb-links{flex-wrap:nowrap}
+@media (max-width:1100px){.topbar .tb-more,.topbar .soc-sm{display:none}}
+@media (max-width:760px){.topbar .tb-links{display:none}.topbar .wrap{justify-content:center}}
+/* 10. 1024 px körül 3 termékoszlop */
+@media (min-width:901px) and (max-width:1200px){.listing{grid-template-columns:210px 1fr;gap:22px}.listing .products{grid-template-columns:repeat(3,minmax(0,1fr))}.cat-hero{padding:12px 18px}.cat-hero h1{font-size:1.4rem}}
+/* 14. fizetési logók teljes szélességű fehér sávon */
+.paylogos{background:#fff;color:var(--ink);box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);border:0}
+.paylogos span{opacity:1;color:var(--ink-2)}
+.pl-row{background:none;padding:0;border-radius:0}
