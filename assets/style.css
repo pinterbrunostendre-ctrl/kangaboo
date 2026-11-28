@@ -976,3 +976,12 @@ body.checkout .co-head{display:flex}
 .paylogos{background:#fff;color:var(--ink);box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);border:0}
 .paylogos span{opacity:1;color:var(--ink-2)}
 .pl-row{background:none;padding:0;border-radius:0}
+
+/* ☰ menü: három szint, 3 oszlopban, mint a régi oldalon */
+.mega-cols{columns:3;column-gap:28px;max-height:62vh;overflow:auto}
+.mega-cols .mg{break-inside:avoid;margin-bottom:14px;display:flex;flex-direction:column}
+.mega-cols a{padding:3px 0 3px 12px;font-size:.88rem;font-weight:300;color:var(--ink)}
+.mega-cols a.mg-h{padding-left:0;font-weight:600;font-size:.94rem}
+.mega-cols a:hover{color:var(--action)}
+.dsub summary{padding-left:12px}.dleaves{display:flex;flex-direction:column;padding-left:24px}
+.dleaves a{font-weight:300}

@@ -129,6 +129,12 @@ const SZ=['XXS','XS','S','M','L','XL','XXL','XXXL','2XL','3XL','4XL'];
 const sizeKey=x=>{ const u=String(x).toUpperCase().trim(), i=SZ.indexOf(u.replace(/[\s/-].*$/,'')); if(i>=0) return i; const m=u.match(/\d+([.,]\d+)?/); return m?100+parseFloat(m[0].replace(',','.')):9999; };
 const sizeSort=a=>[...a].sort((x,y)=>sizeKey(x)-sizeKey(y)||String(x).localeCompare(String(y),'hu'));
 KB.tops.forEach(t=>{ t.name=nice(t.name); t.subs.forEach(x=>x.name=nice(x.name)); });
+const LEAVES=window.KB_LEAVES||{}, LEAF={};
+Object.entries(LEAVES).forEach(([sub,ls])=>ls.forEach(([id,name])=>LEAF[id]={id,name,sub}));
+const leafToks=x=>norm(x).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!['es','vagy','egy','nem'].includes(w)).map(w=>w.length>5?w.slice(0,-2):w);
+const leafAlts=name=>name.split(/,|\/|\+| és | vagy /).map(leafToks).filter(a=>a.length);
+// a harmadik szint nincs az adatban: a termék akkor tartozik ide, ha a nevében benne van a szint nevének (bármelyik változatának) minden szava
+const leafMatch=(p,lid)=>{ const n=norm(p.n); return leafAlts(LEAF[lid].name).some(a=>a.every(w=>n.includes(w))); };
 const SUBS = KB.tops.flatMap(t=>t.subs.map(s=>s.id));
 function reg(p){
   if(BYID[p.i]) return BYID[p.i];
@@ -243,7 +249,7 @@ function buildNav(){
   mega.innerHTML=`<div class="mega-in"><div class="mega-tops">${KB.tops.map((t,i)=>`<a href="#/kategoria/${t.id}" data-top="${t.id}" class="${i?'':'on'}">${esc(t.name)}${icon('i-chev-r','sm chev')}</a>`).join('')}</div><div class="mega-pane" id="megaPane"></div></div>`;
   // a régi menühöz hasonlóan minden főkategória összes alkategóriája ott van linkként; egérrel/fókusszal váltunk
   $('#megaPane').innerHTML=KB.tops.map(t=>`<div class="mega-group" data-top="${t.id}"><h3>${esc(t.name)} <a href="#/kategoria/${t.id}">Összes termék (${topCount(t.id)})</a></h3>
-      <div class="mega-subs">${t.subs.map(s=>`<a href="#/kategoria/${t.id}/${s.id}">${esc(s.name)}<span>${subCount[s.id]||0}</span></a>`).join('')}</div></div>`).join('');
+      <div class="mega-cols">${t.subs.map(s=>`<div class="mg"><a class="mg-h" href="#/kategoria/${t.id}/${s.id}">${esc(s.name)}</a>${(LEAVES[s.id]||[]).map(([id,n])=>`<a href="#/kategoria/${t.id}/${s.id}/${id}">${esc(n)}</a>`).join('')}</div>`).join('')}</div></div>`).join('');
   const show=id=>{
     $$('.mega-tops a').forEach(a=>a.classList.toggle('on',a.dataset.top===id));
     $$('.mega-group').forEach(g=>g.hidden=g.dataset.top!==id);
@@ -265,7 +271,7 @@ function buildNav(){
   mega.addEventListener('click',e=>{ if(e.target.closest('a')){ mega.classList.add('closed'); setTimeout(sync,0); } });
 
   $('#drawerBody').innerHTML = KB.tops.map(t=>`<details><summary>${esc(t.name)}${icon('i-chev','sm chev')}</summary>
-    <div class="dsubs"><a href="#/kategoria/${t.id}"><b>Összes ${esc(t.name.toLowerCase())}</b></a>${t.subs.map(s=>`<a href="#/kategoria/${t.id}/${s.id}">${esc(s.name)}</a>`).join('')}</div></details>`).join('')
+    <div class="dsubs"><a href="#/kategoria/${t.id}"><b>Összes ${esc(t.name.toLowerCase())}</b></a>${t.subs.map(s=>(LEAVES[s.id]||[]).length?`<details class="dsub"><summary>${esc(s.name)}${icon('i-chev','sm chev')}</summary><div class="dleaves"><a href="#/kategoria/${t.id}/${s.id}"><b>Összes</b></a>${LEAVES[s.id].map(([id,n])=>`<a href="#/kategoria/${t.id}/${s.id}/${id}">${esc(n)}</a>`).join('')}</div></details>`:`<a href="#/kategoria/${t.id}/${s.id}">${esc(s.name)}</a>`).join('')}</div></details>`).join('')
     + `<div class="dlinks"><a href="#/akciok" style="color:var(--sale)">Akciók${icon('i-chev-r','sm')}</a><a href="#/ujdonsagok">Újdonságok${icon('i-chev-r','sm')}</a><a href="#/markak">Márkák${icon('i-chev-r','sm')}</a><a href="#/babakelengye">Babakelengye${icon('i-chev-r','sm')}</a><a href="#/uzleteink">Üzleteink${icon('i-chev-r','sm')}</a><a href="#/torzsvasarlo">Törzsvásárlóknak${icon('i-chev-r','sm')}</a><a href="#/tanacsadas">Ingyenes tanácsadás${icon('i-chev-r','sm')}</a><a href="#/ajandekutalvany">Ajándékutalvány${icon('i-chev-r','sm')}</a><a href="#/hirlevel">Hírlevél${icon('i-chev-r','sm')}</a><a href="#/blog">Blog${icon('i-chev-r','sm')}</a><a href="#/szallitas">Szállítás és fizetés${icon('i-chev-r','sm')}</a><a href="#/kapcsolat">Kapcsolat${icon('i-chev-r','sm')}</a><a href="#/fiokom">Fiókom${icon('i-chev-r','sm')}</a></div>`;
   $('#drawerBody').addEventListener('click',e=>{ if(e.target.closest('a')) toggleDrawer(false); });
   $('#footCats').innerHTML = KB.tops.map(t=>`<li><a href="#/kategoria/${t.id}">${esc(t.name)}</a></li>`).join('');
@@ -650,7 +656,7 @@ function listing(opt){
   if(!L||L.key!==opt.key||location.hash!==L.h){ L={key:opt.key,brands:new Set(),sizes:new Set(),min:'',max:'',sale:false,nw:false,sort:opt.defaultSort||'pop',shown:PAGE,bq:''}; readF(L,opt); }
   app.innerHTML=`${opt.head}${opt.pre||''}
   <div class="wrap">
-    ${opt.chips&&opt.chips.length?`<div class="chips">${opt.chips.map(c=>`<a class="chip ${c.on?'on':''}" href="${c.href}">${esc(c.label)} <span>${c.n}</span></a>`).join('')}</div>`:''}
+    ${opt.chips&&opt.chips.length?`<div class="chips">${opt.chips.map(c=>`<a class="chip ${c.on?'on':''}" href="${c.href}">${esc(c.label)}${c.n!=null?` <span>${c.n}</span>`:''}</a>`).join('')}</div>`:''}
     <div class="listing">
       <aside class="filters" id="filters" aria-label="Szűrők"></aside>
       <div>
@@ -787,15 +793,23 @@ function catHero(t,title,sub,n){
       <div><h1>${esc(title)}</h1><p>${esc(sub?`${n} termék a(z) ${t.name} kategóriában.`:t.meta.d)}</p><span class="count">${n} termék</span></div>
     </div></div>`;
 }
-function pageCategory(tid,sid){
+function pageCategory(tid,sid,lid){
   const t=TOP[tid]; if(!t) return page404();
   const s=sid?SUB[sid]:null; if(sid&&!s) return page404();
+  const lf=lid?LEAF[lid]:null; if(lid&&(!lf||lf.sub!==sid)) return page404();
+  const leafChips=(on,base)=>sid&&(LEAVES[sid]||[]).length?[{label:'Összes',n:subCount[sid]||0,href:`#/kategoria/${tid}/${sid}`,on:!on},...LEAVES[sid].map(([id,n])=>({label:n,n:SEARCH?SEARCH.filter(p=>(p.c||[]).includes(sid)&&leafMatch(p,id)).length:null,href:`#/kategoria/${tid}/${sid}/${id}`,on:id===on}))]:null;
+  if(lf){
+    if(!SEARCH) return need(ensureSearch,()=>pageCategory(tid,sid,lid),'list');
+    const base=SEARCH.filter(p=>(p.c||[]).includes(sid)&&leafMatch(p,lid));
+    document.title=lf.name+' – Kangaboo';
+    return listing({key:'cat'+tid+'/'+sid+'/'+lid,head:catHero(t,lf.name,true,base.length),base,chips:leafChips(lid)});
+  }
   const fkey=sid?'sub-'+sid:'top-'+tid;
   if(!FACETS[fkey]) return need(()=>ensureFacet(fkey),()=>pageCategory(tid,sid),'list');
   const base=FACETS[fkey];
   document.title=(s?s.name:t.name)+' – Kangaboo';
   const chips=[{label:'Összes',n:topCount(tid),href:'#/kategoria/'+tid,on:!sid},...t.subs.filter(x=>subCount[x.id]).map(x=>({label:x.name,n:subCount[x.id]||0,href:`#/kategoria/${tid}/${x.id}`,on:x.id===sid}))];
-  listing({key:'cat'+tid+'/'+(sid||''),head:catHero(t,s?s.name:t.name,!!s,base.length),base,chips});
+  listing({key:'cat'+tid+'/'+(sid||''),head:catHero(t,s?s.name:t.name,!!s,base.length),base,chips:leafChips(null)||chips});
 }
 function pageKelengye(){
   document.title='Babakelengye – Kangaboo';
@@ -1469,7 +1483,7 @@ function route(){
   switch(seg[0]){
     case undefined: case '': pageHome(); break;
     case 'kategoriak': pageAllCats(); break;
-    case 'kategoria': pageCategory(seg[1],seg[2]); break;
+    case 'kategoria': pageCategory(seg[1],seg[2],seg[3]); break;
     case 'termek': pageProduct(seg[1]); break;
     case 'akciok': pageSale(q); break;
     case 'ujdonsagok': pageNew(q); break;
