@@ -1011,3 +1011,6 @@ body.checkout .co-head{display:flex}
   .kel-cols ul{gap:0}.kel-cols li{padding:.2mm 0;border-bottom:.2pt solid #ddd;font-size:9pt}
   .kel-cols a{color:#000;text-decoration:none}
 }
+/* Philips Avent logó: a dobozon belül marad */
+.brand-logos a[href$="/AVENT"]{padding:10px}
+.brand-logos a[href$="/AVENT"] img{width:auto;height:auto;max-width:70%;max-height:70%;object-fit:contain}
