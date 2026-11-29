@@ -202,11 +202,19 @@ function badge(){
 }
 window.addCart = (id,size,q=1) => {
   const p=BYID[id]; if(!p) return;
-  if(p.s && p.s.length && !size){ go('#/termek/'+id); toast('Válassz méretet a termékoldalon'); return; }
+  if(p.s && p.s.length && !size){ go('#/termek/'+id); return; } // méret kell: a termékoldalon választható
   const ex=cart.find(x=>x.id===id && (x.sz||'')===(size||''));
   if(ex) ex.q+=q; else cart.push({id,sz:size||'',q});
   saveCart(); // visszajelzés: csak a kosár-jelvény ugrik fel, rózsaszínben
   const cc=$('#cartCount'); if(cc){ cc.classList.remove('bump'); void cc.offsetWidth; cc.classList.add('bump'); }
+};
+// közös „Kosárba” gomb: méretes terméknél a termékoldalra visz, különben kosárba tesz, és 1,5 mp-ig „✓ Kosárban”
+window.cartBtn=(b,id,size,q)=>{
+  const p=BYID[id]; if(p&&p.s&&p.s.length&&!size){ go('#/termek/'+id); return; }
+  addCart(id,size,q); if(!b) return;
+  if(b._kb) clearTimeout(b._kb); else b._html=b.innerHTML;
+  b.innerHTML=icon('i-check','sm')+'Kosárban'; b.classList.add('ok');
+  b._kb=setTimeout(()=>{ b.innerHTML=b._html; b.classList.remove('ok'); b._kb=null; },1500);
 };
 window.toggleFav = (id,btn) => {
   if(favs.has(id)){favs.delete(id);} else {favs.add(id); toast('Hozzáadva a kedvencekhez');}
@@ -232,7 +240,7 @@ function card(p){
       ${p.m?`<img src="${esc(img(p))}" alt="${esc(p.n)}" loading="lazy" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">`:''}
       <div class="tags">${isNew?'<span class="tag new">Újdonság</span>':''}${sale?`<span class="tag sale">−${p.d}%</span>`:''}</div>
       <button class="fav ${favs.has(p.i)?'on':''}" data-fav="${p.i}" aria-label="Kedvencekhez" onclick="event.stopPropagation();toggleFav('${p.i}')">${icon('i-heart')}</button>
-      <div class="quick"><button class="btn btn-primary" onclick="event.stopPropagation();addCart('${p.i}')">${icon('i-bag','sm')}${p.s&&p.s.length?'Méretválasztás':'Kosárba'}</button></div>
+      <div class="quick"><button class="btn btn-primary" onclick="event.stopPropagation();cartBtn(this,'${p.i}')">${icon('i-bag','sm')}${p.s&&p.s.length?'Méretválasztás':'Kosárba'}</button></div>
     </div>
     <div class="pi">
       <span class="pb">${esc(p.b)}</span>
@@ -490,11 +498,9 @@ function saleCard(p,i){
     <button class="ak-fav ${favs.has(p.i)?'on':''}" data-fav="${p.i}" aria-label="Kedvencekhez" onclick="toggleFav('${p.i}')">${icon('i-heart')}</button>
     <div class="ak-txt"><span class="ak-brand">${esc(p.b)}</span><a class="ak-name" href="#/termek/${p.i}">${esc(p.n)}</a>
       <div class="ak-price"><b>${ft(p.p)}</b><s>${ft(p.o)}</s></div><span class="ak-save">${ft(p.o-p.p)}-tal kedvezőbb</span></div>
-    <button class="btn ak-add" onclick="akAdd(this,'${p.i}')">Kosárba</button>
+    <button class="btn ak-add" onclick="cartBtn(this,'${p.i}')">Kosárba</button>
   </article>`;
 }
-window.akAdd=(b,id)=>{ const p=BYID[id]; if(p&&p.s&&p.s.length){ go('#/termek/'+id); toast('Válassz méretet a termékoldalon'); return; }
-  addCart(id); b.classList.add('ok'); b.textContent='✓ A kosárban'; setTimeout(()=>{ b.classList.remove('ok'); b.textContent='Kosárba'; },1800); };
 // lapozható sáv: nyilak a végén letiltva, haladásjelző
 function stripNav(row,prev,next,bar){
   const step=()=>(row.querySelector('.ak')?.offsetWidth||200)+22;
@@ -994,8 +1000,8 @@ function pageProduct(id){
   const qv=$('#qv'); const setQ=n=>qv.value=Math.max(1,Math.min(99,n|0||1));
   $('#qm').onclick=()=>setQ(+qv.value-1); $('#qp').onclick=()=>setQ(+qv.value+1); qv.onchange=()=>setQ(+qv.value);
   $('#addBtn').onclick=()=>{
-    if(p.s&&p.s.length&&!size){ toast('Kérjük, válassz méretet!'); $('#sizes').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:300}); return; }
-    addCart(p.i,size,+qv.value);
+    if(p.s&&p.s.length&&!size){ $('#szSel').textContent='Kérjük, válassz méretet!'; $('#sizes').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:300}); return; }
+    cartBtn($('#addBtn'),p.i,size,+qv.value);
   };
 }
 
@@ -1441,7 +1447,7 @@ function pageGift(){
   </div></div>`;
   let amt=GIFT_AMOUNTS[1];
   $$('#giftAmt button').forEach(b=>b.onclick=()=>{ amt=+b.dataset.a; $$('#giftAmt button').forEach(x=>x.classList.toggle('on',x===b)); });
-  $('#giftAdd').onclick=()=>addCart(giftId(amt));
+  $('#giftAdd').onclick=e=>cartBtn(e.currentTarget,giftId(amt));
 }
 function page404(msg){
   document.title='Nem található – Kangaboo';
