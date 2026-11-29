@@ -205,7 +205,8 @@ window.addCart = (id,size,q=1) => {
   if(p.s && p.s.length && !size){ go('#/termek/'+id); toast('Válassz méretet a termékoldalon'); return; }
   const ex=cart.find(x=>x.id===id && (x.sz||'')===(size||''));
   if(ex) ex.q+=q; else cart.push({id,sz:size||'',q});
-  saveCart(); toast('Kosárba téve: '+p.n, '#/kosar', 'Kosár');
+  saveCart(); // visszajelzés: csak a kosár-jelvény ugrik fel, rózsaszínben
+  const cc=$('#cartCount'); if(cc){ cc.classList.remove('bump'); void cc.offsetWidth; cc.classList.add('bump'); }
 };
 window.toggleFav = (id,btn) => {
   if(favs.has(id)){favs.delete(id);} else {favs.add(id); toast('Hozzáadva a kedvencekhez');}

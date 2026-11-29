@@ -985,3 +985,29 @@ body.checkout .co-head{display:flex}
 .mega-cols a:hover{color:var(--action)}
 .dsub summary{padding-left:12px}.dleaves{display:flex;flex-direction:column;padding-left:24px}
 .dleaves a{font-weight:300}
+
+/* kosárba tétel: a jelvény felugrik, rózsaszínben */
+#cartCount.bump{animation:kb-bump .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes kb-bump{0%{transform:scale(1)}35%{transform:scale(1.7) translateY(-3px);background:var(--pink);color:#fff}70%{transform:scale(.92);background:var(--pink);color:#fff}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#cartCount.bump{animation:none}}
+/* kampány-bélyegképsor középre, egy sorban */
+.show-wrap .thumbs{display:flex;justify-content:center;gap:12px;flex-wrap:nowrap}
+.show-wrap .thumbs .thumb{flex:0 1 140px;min-width:0}
+@media (max-width:900px){.show-wrap .thumbs{justify-content:flex-start;overflow-x:auto}.show-wrap .thumbs .thumb{flex:0 0 108px}}
+/* márkalogók: kitöltik a dobozt */
+.brand-logos a{padding:6px 8px}
+.brand-logos img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+.pl-row a{display:block}
+/* babakelengye nyomtatás: 1–2 A4 oldal */
+@media print{
+  @page{size:A4;margin:10mm}
+  body{font-size:9.5pt;line-height:1.25;background:#fff}
+  .topbar,header.site,nav.main,.site-foot,.rainbow-bar,.news-band,.kel-bar,.crumbs,.page-head p,.cookie,.toast,.drawer,.mega-scrim{display:none!important}
+  .page-head{padding:0 0 4mm}.page-head h1{font-size:15pt}
+  .wrap{max-width:none;padding:0}
+  .kel-cols{column-count:3;column-gap:6mm;padding:0}
+  .kel-cols .kel-group{break-inside:avoid;page-break-inside:avoid;margin:0 0 3mm}
+  .kel-cols h2{font-size:10.5pt;font-weight:700;margin:0 0 1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kel-cols ul{gap:0}.kel-cols li{padding:.2mm 0;border-bottom:.2pt solid #ddd;font-size:9pt}
+  .kel-cols a{color:#000;text-decoration:none}
+}
